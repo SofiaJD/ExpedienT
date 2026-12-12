@@ -15,4 +15,8 @@
     <ProjectReference Include="..\ExpedienT.Data\ExpedienT.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Middleware\" />
+  </ItemGroup>
+
 </Project>

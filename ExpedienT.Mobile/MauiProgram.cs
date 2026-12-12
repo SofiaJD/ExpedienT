@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using ExpedienT.Mobile.Configuration;
 
 namespace ExpedienT.Mobile
 {
@@ -15,8 +16,16 @@ namespace ExpedienT.Mobile
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            builder.Services.AddSingleton(sp =>
+            {
+                return new HttpClient
+                {
+                    BaseAddress = new Uri(ApiSettings.BaseUrl)
+                };
+            });
+
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             return builder.Build();
