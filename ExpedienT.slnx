@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ExpedienT.Api/ExpedienT.Api.csproj" />
+  <Project Path="ExpedienT.Core/ExpedienT.Core.csproj" />
+  <Project Path="ExpedienT.Data/ExpedienT.Data.csproj" />
+  <Project Path="ExpedienT.Mobile/ExpedienT.Mobile.csproj" />
+</Solution>
