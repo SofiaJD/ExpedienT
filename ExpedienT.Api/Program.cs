@@ -49,10 +49,13 @@ builder.Services.AddScoped<IDbConnectionFactory>(sp =>
 builder.Services.AddScoped<IExpedienteRepository, ExpedienteRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IDocumentoRepository, DocumentoRepository>();
-builder.Services.AddScoped<IArchivoStorageService, ArchivoStorageService>();
 builder.Services.AddScoped<IHistorialRepository, HistorialRepository>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+
+builder.Services.AddScoped<IArchivoStorageService, ArchivoStorageService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<CategoriaService>();
 
 // Servicios de aplicación
 builder.Services.AddScoped<TokenService>();
