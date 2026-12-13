@@ -1,4 +1,4 @@
-﻿namespace ExpedienT.Core.DTOs;
+﻿namespace ExpedienT.Core.DTOs.Expedientes;
 
 public class ActualizarExpedienteDto
 {

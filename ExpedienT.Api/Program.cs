@@ -48,6 +48,8 @@ builder.Services.AddScoped<IDbConnectionFactory>(sp =>
 // Repositorios
 builder.Services.AddScoped<IExpedienteRepository, ExpedienteRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IDocumentoRepository, DocumentoRepository>();
+builder.Services.AddScoped<IArchivoStorageService, ArchivoStorageService>();
 
 // Servicios de aplicación
 builder.Services.AddScoped<TokenService>();
@@ -114,8 +116,6 @@ builder.Services.AddOpenApi(options =>
         return Task.CompletedTask;
     });
 });
-
-Console.WriteLine(BCrypt.Net.BCrypt.HashPassword("Prueba123*"));
 
 var app = builder.Build();
 

@@ -1,5 +1,5 @@
 ﻿using ExpedienT.Api.Configuration;
-using ExpedienT.Core.DTOs;
+using ExpedienT.Core.DTOs.Autenticacion;
 using ExpedienT.Core.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;

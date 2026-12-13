@@ -1,6 +1,6 @@
 ﻿
 using ExpedienT.Api.Services;
-using ExpedienT.Core.DTOs;
+using ExpedienT.Core.DTOs.Autenticacion;
 using ExpedienT.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

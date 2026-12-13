@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ExpedienT.Core.DTOs;
+namespace ExpedienT.Core.DTOs.Autenticacion;
 
 public class LoginDto
 {

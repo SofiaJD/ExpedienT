@@ -1,9 +1,9 @@
 ﻿using System.Security.Claims;
-using ExpedienT.Core.DTOs;
 using ExpedienT.Core.Entities;
 using ExpedienT.Core.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using ExpedienT.Core.DTOs.Expedientes;
 
 namespace ExpedienT.Api.Controllers;
 
