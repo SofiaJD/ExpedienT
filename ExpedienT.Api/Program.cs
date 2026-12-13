@@ -53,12 +53,14 @@ builder.Services.AddScoped<IHistorialRepository, HistorialRepository>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<IInstitucionRepository, InstitucionRepository>();
+builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
 
 builder.Services.AddScoped<IArchivoStorageService, ArchivoStorageService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<CategoriaService>();
 builder.Services.AddScoped<InstitucionService>();
 builder.Services.AddScoped<UsuarioService>();
+builder.Services.AddScoped<NotificacionService>();
 
 // Servicios de aplicación
 builder.Services.AddScoped<TokenService>();

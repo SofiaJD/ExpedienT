@@ -6,5 +6,5 @@ public class Notificacion
     public int IdUsuario { get; set; }
     public string Mensaje { get; set; } = string.Empty;
     public DateTime Fecha { get; set; }
-    public bool Estado { get; set; }
+    public string Estado { get; set; } = "No leida";
 }
