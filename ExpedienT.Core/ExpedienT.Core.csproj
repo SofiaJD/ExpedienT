@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <Folder Include="DTOs\Notificaciones\" />
-    <Folder Include="DTOs\Usuarios\" />
     <Folder Include="Enums\" />
   </ItemGroup>
 

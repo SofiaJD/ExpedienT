@@ -7,5 +7,7 @@ public class Usuario
     public string Correo { get; set; } = string.Empty;
     public string ContrasenaHash { get; set; } = string.Empty;
     public int IdRol { get; set; }
+    public int IdInstitucion { get; set; }
     public bool Estado { get; set; }
+    public DateTime FechaCreacion { get; set; }
 }

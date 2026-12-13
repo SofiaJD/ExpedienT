@@ -58,6 +58,7 @@ builder.Services.AddScoped<IArchivoStorageService, ArchivoStorageService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<CategoriaService>();
 builder.Services.AddScoped<InstitucionService>();
+builder.Services.AddScoped<UsuarioService>();
 
 // Servicios de aplicación
 builder.Services.AddScoped<TokenService>();

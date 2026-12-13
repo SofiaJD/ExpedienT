@@ -42,7 +42,7 @@ public class UsuarioRepository : IUsuarioRepository
 
         return await connection.QueryFirstOrDefaultAsync<Usuario>(
             "dbo.sp_ObtenerUsuarioPorCorreo",
-            new { Correo = correo },
+            new { Correo = correo.Trim() },
             commandType: CommandType.StoredProcedure
         );
     }
@@ -58,7 +58,8 @@ public class UsuarioRepository : IUsuarioRepository
                 usuario.Nombre,
                 usuario.Correo,
                 usuario.ContrasenaHash,
-                usuario.IdRol
+                usuario.IdRol,
+                usuario.IdInstitucion
             },
             commandType: CommandType.StoredProcedure
         );
@@ -76,6 +77,7 @@ public class UsuarioRepository : IUsuarioRepository
                 usuario.Nombre,
                 usuario.Correo,
                 usuario.IdRol,
+                usuario.IdInstitucion,
                 usuario.Estado
             },
             commandType: CommandType.StoredProcedure
