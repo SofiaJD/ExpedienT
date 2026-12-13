@@ -8,4 +8,5 @@ public interface IExpedienteRepository
     Task<Expediente?> ObtenerExpedientePorIdAsync(int idExpediente);
     Task<int> CrearExpedienteAsync(Expediente expediente);
     Task<bool> ActualizarExpedienteAsync(Expediente expediente);
+    Task<bool> EliminarExpedienteAsync(int idExpediente);
 }
