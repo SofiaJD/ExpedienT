@@ -9,7 +9,6 @@
   <ItemGroup>
     <Folder Include="DTOs\Instituciones\" />
     <Folder Include="DTOs\Categorias\" />
-    <Folder Include="DTOs\Historial\" />
     <Folder Include="DTOs\Notificaciones\" />
     <Folder Include="DTOs\Usuarios\" />
     <Folder Include="Enums\" />

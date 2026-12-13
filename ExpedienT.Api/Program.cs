@@ -50,6 +50,7 @@ builder.Services.AddScoped<IExpedienteRepository, ExpedienteRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IDocumentoRepository, DocumentoRepository>();
 builder.Services.AddScoped<IArchivoStorageService, ArchivoStorageService>();
+builder.Services.AddScoped<IHistorialRepository, HistorialRepository>();
 
 // Servicios de aplicación
 builder.Services.AddScoped<TokenService>();

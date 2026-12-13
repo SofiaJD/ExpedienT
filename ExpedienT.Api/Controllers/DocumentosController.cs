@@ -1,9 +1,10 @@
-﻿using ExpedienT.Core.DTOs.Documentos;
+﻿
+using System.Security.Claims;
+using ExpedienT.Core.DTOs.Documentos;
 using ExpedienT.Core.Entities;
 using ExpedienT.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace ExpedienT.Api.Controllers;
 
@@ -13,6 +14,7 @@ namespace ExpedienT.Api.Controllers;
 public class DocumentosController : ControllerBase
 {
     private readonly IDocumentoRepository _documentoRepository;
+    private readonly IHistorialRepository _historialRepository;
     private readonly IArchivoStorageService _archivoStorage;
     private readonly IConfiguration _configuration;
 
@@ -27,10 +29,12 @@ public class DocumentosController : ControllerBase
 
     public DocumentosController(
         IDocumentoRepository documentoRepository,
+        IHistorialRepository historialRepository,
         IArchivoStorageService archivoStorage,
         IConfiguration configuration)
     {
         _documentoRepository = documentoRepository;
+        _historialRepository = historialRepository;
         _archivoStorage = archivoStorage;
         _configuration = configuration;
     }
@@ -43,7 +47,8 @@ public class DocumentosController : ControllerBase
         if (idExpediente <= 0)
             return BadRequest("El identificador del expediente no es válido.");
 
-        var documentos = await _documentoRepository.ObtenerDocumentosPorExpedienteAsync(idExpediente);
+        var documentos = await _documentoRepository
+            .ObtenerDocumentosPorExpedienteAsync(idExpediente);
 
         var resultado = documentos.Select(MapearDocumento);
 
@@ -57,7 +62,8 @@ public class DocumentosController : ControllerBase
         if (idDocumento <= 0)
             return BadRequest("El identificador del documento no es válido.");
 
-        var documento = await _documentoRepository.ObtenerDocumentoPorIdAsync(idDocumento);
+        var documento = await _documentoRepository
+            .ObtenerDocumentoPorIdAsync(idDocumento);
 
         if (documento is null)
             return NotFound("No se encontró el documento solicitado.");
@@ -89,15 +95,13 @@ public class DocumentosController : ControllerBase
         );
 
         if (archivo.Length > tamanoMaximo)
-            return BadRequest($"El archivo supera el tamaño máximo permitido de {tamanoMaximo / (1024 * 1024)} MB.");
+            return BadRequest(
+                $"El archivo supera el tamaño máximo permitido de {tamanoMaximo / (1024 * 1024)} MB.");
 
         var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (!int.TryParse(usuarioClaim, out var idUsuario) ||
-            idUsuario <= 0)
-        {
-            return Unauthorized();
-        }
+        if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
+            return Unauthorized("No se pudo identificar al usuario autenticado.");
 
         var documento = new Documento
         {
@@ -124,21 +128,40 @@ public class DocumentosController : ControllerBase
 
             documento.RutaArchivo = rutaRelativa;
 
-            documento.IdDocumento = await _documentoRepository.CrearDocumentoAsync(documento);
-
-            return CreatedAtAction(
-                nameof(ObtenerDocumentoPorId),
-                new { idDocumento = documento.IdDocumento },
-                MapearDocumento(documento)
-            );
+            documento.IdDocumento = await _documentoRepository
+                .CrearDocumentoAsync(documento);
         }
         catch
         {
             if (rutaRelativa is not null)
-                await _archivoStorage.EliminarAsync(rutaRelativa);
+            {
+                try
+                {
+                    await _archivoStorage.EliminarAsync(rutaRelativa);
+                }
+                catch
+                {
+                    // Se conserva la excepción original.
+                }
+            }
 
             throw;
         }
+
+        // Registrar historial después de guardar el documento.
+        await _historialRepository.RegistrarHistorialAsync(new Historial
+        {
+            IdUsuario = idUsuario,
+            IdExpediente = documento.IdExpediente,
+            Accion = "Documento cargado",
+            Detalle = $"Se cargó el documento {documento.NombreArchivo}."
+        });
+
+        return CreatedAtAction(
+            nameof(ObtenerDocumentoPorId),
+            new { idDocumento = documento.IdDocumento },
+            MapearDocumento(documento)
+        );
     }
 
     // 4. Descargar documento
@@ -148,7 +171,8 @@ public class DocumentosController : ControllerBase
         if (idDocumento <= 0)
             return BadRequest("El identificador del documento no es válido.");
 
-        var documento = await _documentoRepository.ObtenerDocumentoPorIdAsync(idDocumento);
+        var documento = await _documentoRepository
+            .ObtenerDocumentoPorIdAsync(idDocumento);
 
         if (documento is null)
             return NotFound("No se encontró el documento solicitado.");
@@ -183,7 +207,13 @@ public class DocumentosController : ControllerBase
             return BadRequest("Los datos del documento no son válidos.");
         }
 
-        var documentoExistente = await _documentoRepository.ObtenerDocumentoPorIdAsync(idDocumento);
+        var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
+            return Unauthorized("No se pudo identificar al usuario autenticado.");
+
+        var documentoExistente = await _documentoRepository
+            .ObtenerDocumentoPorIdAsync(idDocumento);
 
         if (documentoExistente is null)
             return NotFound("No se encontró el documento solicitado.");
@@ -193,10 +223,19 @@ public class DocumentosController : ControllerBase
         documentoExistente.Descripcion = datos.Descripcion;
         documentoExistente.FechaVencimiento = datos.FechaVencimiento;
 
-        var actualizado = await _documentoRepository.ActualizarDocumentoAsync(documentoExistente);
+        var actualizado = await _documentoRepository
+            .ActualizarDocumentoAsync(documentoExistente);
 
         if (!actualizado)
             return NotFound("No se pudo actualizar el documento.");
+
+        await _historialRepository.RegistrarHistorialAsync(new Historial
+        {
+            IdUsuario = idUsuario,
+            IdExpediente = documentoExistente.IdExpediente,
+            Accion = "Documento actualizado",
+            Detalle = $"Se actualizaron los metadatos del documento {documentoExistente.NombreArchivo}."
+        });
 
         return NoContent();
     }
@@ -208,6 +247,11 @@ public class DocumentosController : ControllerBase
         if (idDocumento <= 0)
             return BadRequest("El identificador del documento no es válido.");
 
+        var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
+            return Unauthorized("No se pudo identificar al usuario autenticado.");
+
         var documento = await _documentoRepository.ObtenerDocumentoPorIdAsync(idDocumento);
 
         if (documento is null)
@@ -217,6 +261,14 @@ public class DocumentosController : ControllerBase
 
         if (!eliminado)
             return NotFound("No se pudo eliminar el documento.");
+
+        await _historialRepository.RegistrarHistorialAsync(new Historial
+        {
+            IdUsuario = idUsuario,
+            IdExpediente = documento.IdExpediente,
+            Accion = "Documento eliminado",
+            Detalle = $"Se eliminó el documento {documento.NombreArchivo}."
+        });
 
         await _archivoStorage.EliminarAsync(documento.RutaArchivo);
 
