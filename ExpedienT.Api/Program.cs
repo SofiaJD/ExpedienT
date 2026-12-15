@@ -66,6 +66,7 @@ builder.Services.AddScoped<NotificacionService>();
 builder.Services.AddScoped<TokenService>();
 
 // Autenticación JWT
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -86,6 +87,54 @@ builder.Services
 
             NameClaimType = ClaimTypes.Name,
             RoleClaimType = ClaimTypes.Role
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnAuthenticationFailed = context =>
+            {
+                var logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILogger<Program>>();
+
+                logger.LogError(
+                    context.Exception,
+                    "Error al validar el token JWT: {Mensaje}",
+                    context.Exception.Message
+                );
+
+                return Task.CompletedTask;
+            },
+
+            OnChallenge = context =>
+            {
+                var logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILogger<Program>>();
+
+                logger.LogWarning(
+                    "JWT Challenge. Error: {Error}. Descripción: {Descripcion}",
+                    context.Error,
+                    context.ErrorDescription
+                );
+
+                return Task.CompletedTask;
+            },
+
+            OnMessageReceived = context =>
+            {
+                var logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILogger<Program>>();
+
+                var tieneEncabezado = context.Request.Headers
+                    .ContainsKey("Authorization");
+
+                logger.LogInformation(
+                    "Solicitud JWT recibida. Ruta: {Ruta}. Encabezado Authorization presente: {Presente}",
+                    context.Request.Path,
+                    tieneEncabezado
+                );
+
+                return Task.CompletedTask;
+            },
         };
     });
 
@@ -144,7 +193,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

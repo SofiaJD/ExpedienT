@@ -1,0 +1,539 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="ExpedienT.Mobile.Views.Dashboard.DashboardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:dashboard="clr-namespace:ExpedienT.Mobile.Models.Dashboard"
+    Title="Inicio"
+    BackgroundColor="{StaticResource FondoPrincipal}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="0">
+
+                <!-- Encabezado -->
+                <Grid
+                    Padding="22,18"
+                    BackgroundColor="{StaticResource Blanco}"
+                    ColumnDefinitions="*,Auto">
+
+                    <Label
+                        Text="Inicio"
+                        FontFamily="AppFontSemibold"
+                        FontSize="23"
+                        TextColor="{StaticResource AzulOscuro}"
+                        VerticalOptions="Center" />
+
+                    <!-- Icono de notificaciones -->
+                    <Border
+                        Grid.Column="1"
+                        WidthRequest="42"
+                        HeightRequest="42"
+                        BackgroundColor="{StaticResource AzulClaro}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14">
+
+                        <Path
+                            Data="M12,3 C8.7,3 7,5.5 7,9 V13 L5,16 H19 L17,13 V9 C17,5.5 15.3,3 12,3 M10,19 C10.5,21 13.5,21 14,19"
+                            Stroke="{StaticResource AzulOscuro}"
+                            StrokeThickness="1.8"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            Fill="Transparent"
+                            WidthRequest="23"
+                            HeightRequest="23"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <!-- Bienvenida -->
+                <Grid
+                    Padding="22,22,22,38"
+                    BackgroundColor="{StaticResource AzulOscuro}"
+                    ColumnDefinitions="*,Auto">
+
+                    <VerticalStackLayout
+                        Grid.Column="0"
+                        Spacing="7">
+
+                        <Label
+                            Text="{Binding FechaActual}"
+                            FontFamily="AppFontRegular"
+                            FontSize="12"
+                            TextColor="#D7E7F8" />
+
+                        <Label
+                            Text="{Binding NombreUsuario, StringFormat='Hola, {0}'}"
+                            FontFamily="AppFontSemibold"
+                            FontSize="25"
+                            TextColor="{StaticResource Blanco}" />
+
+                        <Label
+                            Text="Resumen general de tu institución"
+                            FontFamily="AppFontRegular"
+                            FontSize="13"
+                            TextColor="#D7E7F8" />
+                    </VerticalStackLayout>
+
+                    <Border
+                        Grid.Column="1"
+                        WidthRequest="48"
+                        HeightRequest="48"
+                        BackgroundColor="{StaticResource Azul}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 24"
+                        VerticalOptions="Center">
+
+                        <Label
+                            Text="{Binding InicialesUsuario}"
+                            FontFamily="AppFontSemibold"
+                            FontSize="15"
+                            TextColor="{StaticResource Blanco}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <!-- Estadísticas principales -->
+                <Grid
+                    Margin="18,-18,18,0"
+                    ColumnDefinitions="*,*"
+                    ColumnSpacing="10">
+
+                    <!-- Expedientes activos -->
+                    <Border
+                        Grid.Column="0"
+                        BackgroundColor="{StaticResource Blanco}"
+                        Stroke="{StaticResource Borde}"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14">
+
+                        <VerticalStackLayout Spacing="12">
+
+                            <Grid ColumnDefinitions="*,Auto">
+
+                                <Label
+                                    Text="Expedientes activos"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    TextColor="{StaticResource AzulOscuro}"
+                                    VerticalOptions="Center" />
+
+                                <Border
+                                    Grid.Column="1"
+                                    BackgroundColor="{StaticResource Error}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 10"
+                                    Padding="8,4"
+                                    VerticalOptions="Center">
+
+                                    <Label
+                                        Text="{Binding ExpedientesPendientes, StringFormat='{}{0} pendientes'}"
+                                        FontSize="10"
+                                        FontAttributes="Bold"
+                                        TextColor="{StaticResource Blanco}" />
+                                </Border>
+                            </Grid>
+
+                            <Label
+                                Text="{Binding ExpedientesActivos}"
+                                FontSize="30"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource AzulOscuro}" />
+
+                            <Label
+                                Text="Expedientes registrados y activos"
+                                FontSize="11"
+                                TextColor="{StaticResource TextoSecundario}" />
+
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Documentos totales -->
+                    <Border
+                        Grid.Column="1"
+                        BackgroundColor="{StaticResource Blanco}"
+                        Stroke="{StaticResource Borde}"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14">
+
+                        <VerticalStackLayout Spacing="12">
+
+                            <Label
+                                Text="Documentos totales"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource AzulOscuro}" />
+
+                            <Label
+                                Text="{Binding DocumentosTotales}"
+                                FontSize="30"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource AzulOscuro}" />
+
+                            <Label
+                                Text="Documentos almacenados"
+                                FontSize="11"
+                                TextColor="{StaticResource TextoSecundario}" />
+
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Accesos rápidos -->
+                <VerticalStackLayout
+                    Padding="20,24,20,0"
+                    Spacing="14">
+
+                    <Label
+                        Text="Accesos rápidos"
+                        FontFamily="AppFontSemibold"
+                        FontSize="18"
+                        TextColor="{StaticResource AzulOscuro}" />
+
+                    <Grid
+                        ColumnDefinitions="*,*,*,*"
+                        ColumnSpacing="9">
+
+                        <!-- Nuevo expediente -->
+                        <Border
+                            Grid.Column="0"
+                            BackgroundColor="{StaticResource Blanco}"
+                            Stroke="{StaticResource Borde}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 15"
+                            Padding="5,12">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Path
+                                    Data="M12,4 V20 M4,12 H20"
+                                    Stroke="{StaticResource Azul}"
+                                    StrokeThickness="2.2"
+                                    StrokeLineCap="Round"
+                                    WidthRequest="26"
+                                    HeightRequest="26"
+                                    HorizontalOptions="Center" />
+
+                                <Label
+                                    Text="Nuevo"
+                                    FontSize="10"
+                                    TextColor="{StaticResource TextoPrincipal}"
+                                    HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Cargar documento -->
+                        <Border
+                            Grid.Column="1"
+                            BackgroundColor="{StaticResource Blanco}"
+                            Stroke="{StaticResource Borde}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 15"
+                            Padding="5,12">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Path
+                                    Data="M12,16 V3 M7,8 L12,3 L17,8 M4,15 V20 H20 V15"
+                                    Stroke="{StaticResource Azul}"
+                                    StrokeThickness="2"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    Fill="Transparent"
+                                    WidthRequest="26"
+                                    HeightRequest="26"
+                                    HorizontalOptions="Center" />
+
+                                <Label
+                                    Text="Cargar"
+                                    FontSize="10"
+                                    TextColor="{StaticResource TextoPrincipal}"
+                                    HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Categorías -->
+                        <Border
+                            Grid.Column="2"
+                            BackgroundColor="{StaticResource Blanco}"
+                            Stroke="{StaticResource Borde}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 15"
+                            Padding="5,12">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Path
+                                    Data="M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z"
+                                    Stroke="{StaticResource Azul}"
+                                    StrokeThickness="1.8"
+                                    StrokeLineJoin="Round"
+                                    Fill="Transparent"
+                                    WidthRequest="26"
+                                    HeightRequest="26"
+                                    HorizontalOptions="Center" />
+
+                                <Label
+                                    Text="Categorías"
+                                    FontSize="10"
+                                    TextColor="{StaticResource TextoPrincipal}"
+                                    HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Usuarios -->
+                        <Border
+                            Grid.Column="3"
+                            BackgroundColor="{StaticResource Blanco}"
+                            Stroke="{StaticResource Borde}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 15"
+                            Padding="5,12">
+
+                            <VerticalStackLayout Spacing="8">
+
+                                <Path
+                                    Data="M9,11 C11.2,11 13,9.2 13,7 C13,4.8 11.2,3 9,3 C6.8,3 5,4.8 5,7 C5,9.2 6.8,11 9,11 M2,21 V19 C2,15.7 4.7,13 8,13 H10 C13.3,13 16,15.7 16,19 V21 M16,4 C18,4.5 19,6 19,8 C19,9.5 18.2,10.8 17,11.5 M18,14 C20.5,15 21,17 21,19 V21"
+                                    Stroke="{StaticResource Azul}"
+                                    StrokeThickness="1.7"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    Fill="Transparent"
+                                    WidthRequest="27"
+                                    HeightRequest="27"
+                                    HorizontalOptions="Center" />
+
+                                <Label
+                                    Text="Usuarios"
+                                    FontSize="10"
+                                    TextColor="{StaticResource TextoPrincipal}"
+                                    HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Actividad reciente -->
+                <VerticalStackLayout
+                    Padding="20,26,20,24"
+                    Spacing="14">
+
+                    <Label
+                        Text="Actividad reciente"
+                        FontFamily="AppFontSemibold"
+                        FontSize="18"
+                        TextColor="{StaticResource AzulOscuro}" />
+
+                    <ActivityIndicator
+                        IsRunning="{Binding IsBusy}"
+                        IsVisible="{Binding IsBusy}"
+                        Color="{StaticResource Azul}" />
+
+                    <Label
+                        Text="{Binding MensajeError}"
+                        IsVisible="{Binding HayError}"
+                        FontSize="12"
+                        TextColor="{StaticResource Error}" />
+
+                    <VerticalStackLayout
+                        BindableLayout.ItemsSource="{Binding ActividadesRecientes}"
+                        Spacing="10">
+
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="dashboard:ActividadRecienteDto">
+
+                                <Border
+                                    BackgroundColor="{StaticResource Blanco}"
+                                    Stroke="{StaticResource Borde}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 17"
+                                    Padding="13">
+
+                                    <Grid
+                                        ColumnDefinitions="42,*"
+                                        ColumnSpacing="12">
+
+                                        <Border
+                                            BackgroundColor="{StaticResource AzulClaro}"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 13"
+                                            WidthRequest="42"
+                                            HeightRequest="42">
+
+                                            <Path
+                                                Data="M12,3 A9,9 0 1 0 21,12 A9,9 0 0 0 12,3 M12,7 V12 L15,14"
+                                                Stroke="{StaticResource Azul}"
+                                                StrokeThickness="1.8"
+                                                StrokeLineCap="Round"
+                                                StrokeLineJoin="Round"
+                                                Fill="Transparent"
+                                                WidthRequest="23"
+                                                HeightRequest="23"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center" />
+                                        </Border>
+
+                                        <VerticalStackLayout
+                                            Grid.Column="1"
+                                            Spacing="4">
+
+                                            <Label
+                                                Text="{Binding Persona}"
+                                                FontFamily="AppFontSemibold"
+                                                FontSize="13"
+                                                TextColor="{StaticResource TextoPrincipal}" />
+
+                                            <Label
+                                                Text="{Binding Accion}"
+                                                FontSize="12"
+                                                TextColor="{StaticResource TextoSecundario}" />
+
+                                            <Label
+                                                Text="{Binding Fecha, StringFormat='{0:dd/MM/yyyy HH:mm}'}"
+                                                FontSize="10"
+                                                TextColor="{StaticResource TextoSecundario}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Navegación inferior -->
+        <Grid
+            Grid.Row="1"
+            BackgroundColor="{StaticResource Blanco}"
+            ColumnDefinitions="*,*,*,*,*"
+            Padding="5,9"
+            ColumnSpacing="0">
+
+            <!-- Inicio -->
+            <VerticalStackLayout
+                Grid.Column="0"
+                Spacing="3">
+
+                <Path
+                    Data="M3,10 L12,3 L21,10 V20 H14 V14 H10 V20 H3 Z"
+                    Stroke="{StaticResource Azul}"
+                    StrokeThickness="1.8"
+                    StrokeLineJoin="Round"
+                    StrokeLineCap="Round"
+                    Fill="Transparent"
+                    WidthRequest="23"
+                    HeightRequest="23"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Inicio"
+                    FontSize="10"
+                    TextColor="{StaticResource Azul}"
+                    HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Expedientes -->
+            <VerticalStackLayout
+                Grid.Column="1"
+                Spacing="3">
+
+                <Path
+                    Data="M3,6 H9 L11,8 H21 V19 H3 Z M3,6 V5 H9 L11,7"
+                    Stroke="{StaticResource TextoSecundario}"
+                    StrokeThickness="1.8"
+                    StrokeLineJoin="Round"
+                    StrokeLineCap="Round"
+                    Fill="Transparent"
+                    WidthRequest="23"
+                    HeightRequest="23"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Expedientes"
+                    FontSize="9"
+                    TextColor="{StaticResource TextoSecundario}"
+                    HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Documentos -->
+            <VerticalStackLayout
+                Grid.Column="2"
+                Spacing="3">
+
+                <Path
+                    Data="M6,3 H15 L19,7 V21 H6 Z M15,3 V7 H19 M9,12 H16 M9,16 H16"
+                    Stroke="{StaticResource TextoSecundario}"
+                    StrokeThickness="1.8"
+                    StrokeLineJoin="Round"
+                    StrokeLineCap="Round"
+                    Fill="Transparent"
+                    WidthRequest="23"
+                    HeightRequest="23"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Documentos"
+                    FontSize="9"
+                    TextColor="{StaticResource TextoSecundario}"
+                    HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Avisos -->
+            <VerticalStackLayout
+                Grid.Column="3"
+                Spacing="3">
+
+                <Path
+                    Data="M12,3 C8.7,3 7,5.5 7,9 V13 L5,16 H19 L17,13 V9 C17,5.5 15.3,3 12,3 M10,19 C10.5,21 13.5,21 14,19"
+                    Stroke="{StaticResource TextoSecundario}"
+                    StrokeThickness="1.8"
+                    StrokeLineCap="Round"
+                    StrokeLineJoin="Round"
+                    Fill="Transparent"
+                    WidthRequest="23"
+                    HeightRequest="23"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Avisos"
+                    FontSize="9"
+                    TextColor="{StaticResource TextoSecundario}"
+                    HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Perfil -->
+            <VerticalStackLayout
+                Grid.Column="4"
+                Spacing="3">
+
+                <Path
+                    Data="M12,12 A4,4 0 1 0 12,4 A4,4 0 0 0 12,12 M4,21 C4,16.5 7,14 12,14 C17,14 20,16.5 20,21"
+                    Stroke="{StaticResource TextoSecundario}"
+                    StrokeThickness="1.8"
+                    StrokeLineCap="Round"
+                    StrokeLineJoin="Round"
+                    Fill="Transparent"
+                    WidthRequest="23"
+                    HeightRequest="23"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Perfil"
+                    FontSize="9"
+                    TextColor="{StaticResource TextoSecundario}"
+                    HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+        </Grid>
+
+    </Grid>
+</ContentPage>

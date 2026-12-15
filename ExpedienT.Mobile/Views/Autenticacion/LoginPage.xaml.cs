@@ -1,4 +1,7 @@
-﻿using ExpedienT.Mobile.ViewModels.Autenticacion;
+﻿
+using ExpedienT.Mobile.Models.Autenticacion;
+using ExpedienT.Mobile.ViewModels.Autenticacion;
+using ExpedienT.Mobile.Views.Dashboard;
 
 namespace ExpedienT.Mobile.Views.Autenticacion;
 
@@ -16,12 +19,16 @@ public partial class LoginPage : ContentPage
         _viewModel.LoginExitoso += OnLoginExitoso;
     }
 
-    private async void OnLoginExitoso(
-        ExpedienT.Mobile.Models.Autenticacion.LoginResponseDto respuesta)
+    private async void OnLoginExitoso(LoginResponseDto respuesta)
     {
-        await DisplayAlert(
-            "Inicio de sesión exitoso",
-            $"Bienvenido, {respuesta.Nombre}. La autenticación se realizó correctamente.",
-            "Continuar");
+        await Shell.Current.GoToAsync(
+            nameof(DashboardPage));
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+
+        _viewModel.LoginExitoso -= OnLoginExitoso;
     }
 }

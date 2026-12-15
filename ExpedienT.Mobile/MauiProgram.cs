@@ -1,11 +1,12 @@
-﻿using ExpedienT.Mobile.Configuration;
+﻿
+using ExpedienT.Mobile.Configuration;
 using ExpedienT.Mobile.Services.Autenticacion;
+using ExpedienT.Mobile.Services.Dashboard;
 using ExpedienT.Mobile.ViewModels.Autenticacion;
+using ExpedienT.Mobile.ViewModels.Dashboard;
 using ExpedienT.Mobile.Views.Autenticacion;
+using ExpedienT.Mobile.Views.Dashboard;
 using Microsoft.Extensions.Logging;
-using ExpedienT.Mobile.Models.Autenticacion;
-using System.Net.Http.Json;
-using System.Text.Json;
 
 namespace ExpedienT.Mobile;
 
@@ -37,14 +38,17 @@ public static class MauiProgram
             };
         });
 
-        // Autenticación
+        // Servicios
         builder.Services.AddSingleton<AuthService>();
+        builder.Services.AddSingleton<DashboardService>();
 
         // ViewModels
         builder.Services.AddTransient<LoginViewModel>();
+        builder.Services.AddTransient<DashboardViewModel>();
 
         // Vistas
         builder.Services.AddTransient<LoginPage>();
+        builder.Services.AddTransient<DashboardPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
