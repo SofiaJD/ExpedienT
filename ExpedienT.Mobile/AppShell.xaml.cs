@@ -1,4 +1,6 @@
 ﻿using ExpedienT.Mobile.Views.Autenticacion;
+using ExpedienT.Mobile.Views.Dashboard;
+using ExpedienT.Mobile.Views.Expedientes;
 
 namespace ExpedienT.Mobile;
 
@@ -11,5 +13,9 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(
             nameof(LoginPage),
             typeof(LoginPage));
+
+        Routing.RegisterRoute(
+            nameof(CrearExpedientePage),
+            typeof(CrearExpedientePage));
     }
 }

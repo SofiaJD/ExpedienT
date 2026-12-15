@@ -1,13 +1,14 @@
 ﻿using ExpedienT.Mobile.Configuration;
 using ExpedienT.Mobile.Services.Autenticacion;
 using ExpedienT.Mobile.Services.Dashboard;
+using ExpedienT.Mobile.Services.Expedientes;
 using ExpedienT.Mobile.ViewModels.Autenticacion;
 using ExpedienT.Mobile.ViewModels.Dashboard;
+using ExpedienT.Mobile.ViewModels.Expedientes;
 using ExpedienT.Mobile.Views.Autenticacion;
 using ExpedienT.Mobile.Views.Dashboard;
+using ExpedienT.Mobile.Views.Expedientes;
 using Microsoft.Extensions.Logging;
-using ExpedienT.Mobile.Services.Expedientes;
-using ExpedienT.Mobile.ViewModels.Expedientes;
 
 namespace ExpedienT.Mobile;
 
@@ -48,10 +49,13 @@ public static class MauiProgram
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<DashboardViewModel>();
         builder.Services.AddTransient<ExpedienteViewModel>();
+        builder.Services.AddTransient<CrearExpedienteViewModel>();
 
         // Vistas
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<DashboardPage>();
+        builder.Services.AddTransient<ExpedientesPage>();
+        builder.Services.AddTransient<CrearExpedientePage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

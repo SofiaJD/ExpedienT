@@ -20,4 +20,12 @@ public partial class ExpedientesPage : ContentPage
 
         await _viewModel.CargarAsync();
     }
+
+    private async void OnCrearExpedienteClicked(
+    object sender,
+    EventArgs e)
+    {
+        await Shell.Current.GoToAsync(
+            nameof(CrearExpedientePage));
+    }
 }

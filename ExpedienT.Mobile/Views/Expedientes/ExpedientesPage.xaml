@@ -13,23 +13,43 @@
 
         <!-- Encabezado -->
         <Grid
-            Grid.Row="0"
-            Padding="22,18"
-            BackgroundColor="{StaticResource Blanco}"
-            ColumnDefinitions="*">
+    Grid.Row="0"
+    Padding="22,18"
+    BackgroundColor="{StaticResource Blanco}"
+    ColumnDefinitions="*,Auto"
+    ColumnSpacing="12">
 
-            <VerticalStackLayout Spacing="4">
-                <Label
-                    Text="Expedientes"
-                    FontFamily="AppFontSemibold"
-                    FontSize="23"
-                    TextColor="{StaticResource AzulOscuro}" />
+            <VerticalStackLayout
+        Spacing="4"
+        VerticalOptions="Center">
 
                 <Label
-                    Text="Consulta y administra los expedientes de tu institución"
-                    FontSize="12"
-                    TextColor="{StaticResource TextoSecundario}" />
+            Text="Expedientes"
+            FontFamily="AppFontSemibold"
+            FontSize="23"
+            TextColor="{StaticResource AzulOscuro}" />
+
+                <Label
+            Text="Consulta y administra los expedientes de tu institución"
+            FontSize="12"
+            TextColor="{StaticResource TextoSecundario}" />
             </VerticalStackLayout>
+
+            <Button
+        Grid.Column="1"
+        Text="+"
+        Clicked="OnCrearExpedienteClicked"
+        BackgroundColor="{StaticResource Azul}"
+        TextColor="{StaticResource Blanco}"
+        FontSize="28"
+        FontAttributes="Bold"
+        Padding="0"
+        WidthRequest="46"
+        HeightRequest="46"
+        CornerRadius="23"
+        VerticalOptions="Center"
+        HorizontalOptions="End" />
+
         </Grid>
 
         <!-- Contenido -->

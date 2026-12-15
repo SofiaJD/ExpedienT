@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="ExpedienT.Mobile.Views.Expedientes.CrearExpedientePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Nuevo expediente"
+    BackgroundColor="{StaticResource FondoPrincipal}"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="22,25" Spacing="20">
+
+            <!-- Encabezado -->
+            <Grid ColumnDefinitions="45,*"
+                  ColumnSpacing="12">
+
+                <Button
+                    Text="‹"
+                    FontSize="30"
+                    TextColor="{StaticResource AzulOscuro}"
+                    BackgroundColor="Transparent"
+                    Padding="0"
+                    WidthRequest="42"
+                    HeightRequest="42"
+                    Clicked="OnVolverClicked" />
+
+                <VerticalStackLayout
+                    Grid.Column="1"
+                    VerticalOptions="Center"
+                    Spacing="3">
+
+                    <Label
+                        Text="Nuevo expediente"
+                        FontSize="23"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource AzulOscuro}" />
+
+                    <Label
+                        Text="Registra un nuevo expediente de empleado."
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}" />
+
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Formulario -->
+            <Border
+                BackgroundColor="{StaticResource Blanco}"
+                Stroke="{StaticResource Borde}"
+                StrokeThickness="1"
+                Padding="18"
+                StrokeShape="RoundRectangle 16">
+
+                <VerticalStackLayout Spacing="16">
+
+                    <Label
+                        Text="Información del expediente"
+                        FontSize="17"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource AzulOscuro}" />
+
+                    <!-- Código -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            Text="Código del expediente"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Entry
+                            Text="{Binding Codigo}"
+                            Placeholder="Ej. EXP-001"
+                            FontSize="14"
+                            MaxLength="50"
+                            BackgroundColor="{StaticResource FondoPrincipal}" />
+                    </VerticalStackLayout>
+
+                    <!-- Nombre -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            Text="Nombre del empleado"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Entry
+                            Text="{Binding Nombre}"
+                            Placeholder="Nombre completo"
+                            FontSize="14"
+                            BackgroundColor="{StaticResource FondoPrincipal}" />
+                    </VerticalStackLayout>
+
+                    <!-- Identificación -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            Text="Identificación"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Entry
+                            Text="{Binding Identificacion}"
+                            Placeholder="Número de identificación"
+                            Keyboard="Text"
+                            FontSize="14"
+                            BackgroundColor="{StaticResource FondoPrincipal}" />
+                    </VerticalStackLayout>
+
+                    <!-- Departamento -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            Text="Departamento"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Entry
+                            Text="{Binding Departamento}"
+                            Placeholder="Departamento del empleado"
+                            FontSize="14"
+                            BackgroundColor="{StaticResource FondoPrincipal}" />
+                    </VerticalStackLayout>
+
+                    <!-- Cargo -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            Text="Cargo"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Entry
+                            Text="{Binding Cargo}"
+                            Placeholder="Cargo del empleado"
+                            FontSize="14"
+                            BackgroundColor="{StaticResource FondoPrincipal}" />
+                    </VerticalStackLayout>
+
+                    <!-- Error -->
+                    <Border
+                        IsVisible="{Binding HayError}"
+                        BackgroundColor="#FCECEC"
+                        Stroke="#F2CACA"
+                        Padding="10"
+                        StrokeShape="RoundRectangle 8">
+
+                        <Label
+                            Text="{Binding MensajeError}"
+                            FontSize="12"
+                            TextColor="{StaticResource Error}" />
+
+                    </Border>
+
+                    <!-- Registrar -->
+                    <Button
+                        Text="Registrar expediente"
+                        Command="{Binding RegistrarCommand}"
+                        IsEnabled="{Binding NoEstaOcupado}"
+                        BackgroundColor="{StaticResource Azul}"
+                        TextColor="{StaticResource Blanco}"
+                        FontAttributes="Bold"
+                        FontSize="14"
+                        CornerRadius="10"
+                        HeightRequest="50" />
+
+                    <!-- Indicador de carga -->
+                    <ActivityIndicator
+                        IsRunning="{Binding IsBusy}"
+                        IsVisible="{Binding IsBusy}"
+                        Color="{StaticResource Azul}"
+                        HorizontalOptions="Center" />
+
+                    <Button
+                        Text="Cancelar"
+                        Command="{Binding CancelarCommand}"
+                        IsEnabled="{Binding NoEstaOcupado}"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource TextoSecundario}"
+                        FontSize="13" />
+
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
