@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="ExpedienT.Mobile.Views.Autenticacion.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Iniciar sesión"
+    BackgroundColor="{StaticResource Blanco}"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="28,35"
+            Spacing="0">
+
+            <!-- Logotipo -->
+
+            <HorizontalStackLayout
+                Spacing="10"
+                HorizontalOptions="Start"
+                VerticalOptions="Center"
+                Margin="0,0,0,48">
+
+                <Image
+                    Source="logo_expedient.png"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    Aspect="AspectFit"
+                    VerticalOptions="Center">
+
+                    <Image.Shadow>
+                        <Shadow
+                            Brush="#153A67"
+                            Offset="0,3"
+                            Radius="5"
+                            Opacity="0.25" />
+                    </Image.Shadow>
+
+                </Image>
+
+                <Label
+                        Text="Expedien-T"
+                        FontFamily="AppFontSemibold"
+                        FontSize="23"
+                        TextColor="{StaticResource AzulOscuro}"
+                        VerticalOptions="Center" />
+
+            </HorizontalStackLayout>
+
+
+            <!-- Bienvenida -->
+
+            <Label
+                Text="Bienvenido"
+                FontFamily="AppFontSemibold"
+                FontSize="30"
+                TextColor="{StaticResource AzulOscuro}"
+                HorizontalTextAlignment="Start"
+                Margin="0,0,0,12" />
+
+                        <Label
+                Text="Ingresa tus datos para acceder a tus expedientes."
+                FontFamily="AppFontRegular"
+                FontSize="16"
+                TextColor="{StaticResource TextoSecundario}"
+                HorizontalTextAlignment="Start"
+                Margin="0,0,0,42" />
+
+
+            <!-- Correo -->
+            <Label
+                Text="Correo electrónico"
+                FontFamily="AppFontSemibold"
+                FontSize="14"
+                TextColor="{StaticResource TextoPrincipal}"
+                Margin="0,0,0,8" />
+
+            <Border
+                BackgroundColor="{StaticResource FondoPrincipal}"
+                Stroke="{StaticResource Borde}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 12"
+                Padding="14,0"
+                HeightRequest="54">
+
+                <Entry
+                    Placeholder="ejemplo@empresa.com"
+                    Keyboard="Email"
+                    Text="{Binding Correo}"
+                    FontFamily="AppFontRegular"
+                    FontSize="14"
+                    TextColor="{StaticResource TextoPrincipal}"
+                    PlaceholderColor="{StaticResource TextoSecundario}"
+                    BackgroundColor="Transparent"
+                    ClearButtonVisibility="WhileEditing"
+                    ReturnType="Next" />
+            </Border>
+
+            <!-- Contraseña -->
+            <Label
+                Text="Contraseña"
+                FontFamily="AppFontSemibold"
+                FontSize="14"
+                TextColor="{StaticResource TextoPrincipal}"
+                Margin="0,22,0,8" />
+
+            <Border
+                BackgroundColor="{StaticResource FondoPrincipal}"
+                Stroke="{StaticResource Borde}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 12"
+                Padding="14,0"
+                HeightRequest="54">
+
+                <Grid ColumnDefinitions="*,Auto">
+
+                    <Entry
+                        Grid.Column="0"
+                        Placeholder="Ingresa tu contraseña"
+                        Text="{Binding Contrasena}"
+                        IsPassword="{Binding OcultarContrasena}"
+                        FontFamily="AppFontRegular"
+                        FontSize="14"
+                        TextColor="{StaticResource TextoPrincipal}"
+                        PlaceholderColor="{StaticResource TextoSecundario}"
+                        BackgroundColor="Transparent"
+                        ReturnType="Go"
+                        ReturnCommand="{Binding IniciarSesionCommand}" />
+
+                    <Button
+                        Grid.Column="1"
+                        Text="{Binding TextoMostrarContrasena}"
+                        Command="{Binding MostrarContrasenaCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource Azul}"
+                        FontSize="12"
+                        Padding="4,0"
+                        VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Recordar sesión y recuperar contraseña -->
+            <FlexLayout
+                Direction="Row"
+                Wrap="Wrap"
+                JustifyContent="SpaceBetween"
+                AlignItems="Center"
+                Margin="0,15,0,0">
+
+                <HorizontalStackLayout
+                    Spacing="0"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Start">
+
+                    <CheckBox
+                        IsChecked="{Binding RecordarSesion}"
+                        Color="{StaticResource Azul}"
+                        VerticalOptions="Center"
+                        HorizontalOptions="Start"
+                        Margin="0" />
+
+                    <Label
+                        Text="Recordar sesión"
+                        FontFamily="AppFontRegular"
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}"
+                        VerticalOptions="Center" 
+                        Margin="-80, 0, 0, 0"/>
+                </HorizontalStackLayout>
+
+                <Label
+                    Text="¿Olvidaste tu contraseña?"
+                    FontFamily="AppFontSemibold"
+                    FontSize="11"
+                    TextColor="{StaticResource Azul}"
+                    VerticalOptions="Center"
+                    Margin="0,0,0,0" />
+
+            </FlexLayout>
+
+            <!-- Mensaje de error -->
+            <Label
+                Text="{Binding MensajeError}"
+                IsVisible="{Binding HayError}"
+                FontFamily="AppFontRegular"
+                FontSize="12"
+                TextColor="{StaticResource Error}"
+                Margin="0,15,0,0" />
+
+            <!-- Indicador de carga -->
+            <ActivityIndicator
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                Color="{StaticResource Azul}"
+                Margin="0,15,0,0" />
+
+            <!-- Iniciar sesión -->
+            <Button
+                Text="Iniciar sesión"
+                Command="{Binding IniciarSesionCommand}"
+                IsEnabled="{Binding PuedeIniciarSesion}"
+                Style="{StaticResource ButtonStyle}"
+                HeightRequest="54"
+                Margin="0,25,0,0" />
+
+            <Label
+                Text="Expedien-T · 1.0.0"
+                FontFamily="AppFontRegular"
+                FontSize="11"
+                TextColor="{StaticResource TextoSecundario}"
+                HorizontalTextAlignment="Center"
+                Margin="0,40,0,10" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

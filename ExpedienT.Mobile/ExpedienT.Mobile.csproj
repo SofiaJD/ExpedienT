@@ -30,14 +30,10 @@
   <ItemGroup>
 
     <!-- App Icon -->
-    <MauiIcon Include="Resources\AppIcon\appicon.svg"
-              ForegroundFile="Resources\AppIcon\appiconfg.svg"
-              Color="#153A67" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#153A67" />
 
     <!-- Splash Screen nativo -->
-    <MauiSplashScreen Include="Resources\Splash\splash.svg"
-                      Color="#153A67"
-                      BaseSize="128,128" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#153A67" BaseSize="128,128" />
 
 
     <MauiImage Include="Resources\Images\*" />
@@ -48,6 +44,12 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiXaml Update="Views\Autenticacion\LoginPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </MauiXaml>
   </ItemGroup>
 
 </Project>

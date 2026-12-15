@@ -1,5 +1,11 @@
 ﻿using ExpedienT.Mobile.Configuration;
+using ExpedienT.Mobile.Services.Autenticacion;
+using ExpedienT.Mobile.ViewModels.Autenticacion;
+using ExpedienT.Mobile.Views.Autenticacion;
 using Microsoft.Extensions.Logging;
+using ExpedienT.Mobile.Models.Autenticacion;
+using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace ExpedienT.Mobile;
 
@@ -30,6 +36,15 @@ public static class MauiProgram
                 BaseAddress = new Uri(ApiSettings.BaseUrl)
             };
         });
+
+        // Autenticación
+        builder.Services.AddSingleton<AuthService>();
+
+        // ViewModels
+        builder.Services.AddTransient<LoginViewModel>();
+
+        // Vistas
+        builder.Services.AddTransient<LoginPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
