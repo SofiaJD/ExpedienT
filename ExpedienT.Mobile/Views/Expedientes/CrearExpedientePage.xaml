@@ -106,6 +106,40 @@
                             BackgroundColor="{StaticResource FondoPrincipal}" />
                     </VerticalStackLayout>
 
+                    <!-- Correo -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            Text="Correo electrónico"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Entry
+                            Text="{Binding Correo}"
+                            Placeholder="correo@ejemplo.com"
+                            Keyboard="Email"
+                            FontSize="14"
+                            MaxLength="150"
+                            BackgroundColor="{StaticResource FondoPrincipal}" />
+                    </VerticalStackLayout>
+
+                    <!-- Teléfono -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            Text="Teléfono"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Entry
+                            Text="{Binding Telefono}"
+                            Placeholder="Número de teléfono"
+                            Keyboard="Telephone"
+                            FontSize="14"
+                            MaxLength="20"
+                            BackgroundColor="{StaticResource FondoPrincipal}" />
+                    </VerticalStackLayout>
+
                     <!-- Departamento -->
                     <VerticalStackLayout Spacing="6">
                         <Label
@@ -134,6 +168,24 @@
                             Placeholder="Cargo del empleado"
                             FontSize="14"
                             BackgroundColor="{StaticResource FondoPrincipal}" />
+                    </VerticalStackLayout>
+
+                    <!-- Fecha de ingreso -->
+                    <VerticalStackLayout Spacing="6">
+
+                        <Label
+                            Text="Fecha de ingreso"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <DatePicker
+                            Date="{Binding FechaIngresoSeleccionada}"
+                            Format="dd/MM/yyyy"
+                            FontSize="14"
+                            TextColor="{StaticResource TextoPrincipal}"
+                            BackgroundColor="{StaticResource FondoPrincipal}" />
+
                     </VerticalStackLayout>
 
                     <!-- Error -->
@@ -170,6 +222,7 @@
                         Color="{StaticResource Azul}"
                         HorizontalOptions="Center" />
 
+                    <!-- Cancelar -->
                     <Button
                         Text="Cancelar"
                         Command="{Binding CancelarCommand}"

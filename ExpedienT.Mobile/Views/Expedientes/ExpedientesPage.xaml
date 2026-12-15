@@ -207,6 +207,10 @@
                                     </Grid>
 
                                 </VerticalStackLayout>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+        Tapped="OnExpedienteTapped" />
+                                </Border.GestureRecognizers>
                             </Border>
 
                         </DataTemplate>

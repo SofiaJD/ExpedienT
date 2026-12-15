@@ -64,8 +64,11 @@ public class ExpedientesController : ControllerBase
             Codigo = dto.Codigo,
             Nombre = dto.Nombre,
             Identificacion = dto.Identificacion,
+            Correo = dto.Correo,
+            Telefono = dto.Telefono,
             Departamento = dto.Departamento,
             Cargo = dto.Cargo,
+            FechaIngreso = dto.FechaIngreso,
             IdInstitucion = dto.IdInstitucion,
             IdUsuario = idUsuario
         };
@@ -107,8 +110,11 @@ public class ExpedientesController : ControllerBase
             Codigo = dto.Codigo,
             Nombre = dto.Nombre,
             Identificacion = dto.Identificacion,
+            Correo = dto.Correo,
+            Telefono = dto.Telefono,
             Departamento = dto.Departamento,
-            Cargo = dto.Cargo
+            Cargo = dto.Cargo,
+            FechaIngreso = dto.FechaIngreso
         };
 
         var actualizado = await _expedienteRepository.ActualizarExpedienteAsync(expediente);

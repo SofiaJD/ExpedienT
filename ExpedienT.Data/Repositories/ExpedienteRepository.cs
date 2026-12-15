@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿
+using Dapper;
 using ExpedienT.Core.Entities;
 using ExpedienT.Core.Interfaces;
 using ExpedienT.Data.Connection;
@@ -15,26 +16,26 @@ public class ExpedienteRepository : IExpedienteRepository
         _connectionFactory = connectionFactory;
     }
 
-    public async Task<IEnumerable<Expediente>> ObtenerExpedientesAsync(int idInstitucion)
+    public async Task<IEnumerable<Expediente>> ObtenerExpedientesAsync(
+        int idInstitucion)
     {
         using var connection = _connectionFactory.CreateConnection();
 
         return await connection.QueryAsync<Expediente>(
             "dbo.sp_ObtenerExpedientesPorInstitucion",
             new { IdInstitucion = idInstitucion },
-            commandType: CommandType.StoredProcedure
-        );
+            commandType: CommandType.StoredProcedure);
     }
 
-    public async Task<Expediente?> ObtenerExpedientePorIdAsync(int idExpediente)
+    public async Task<Expediente?> ObtenerExpedientePorIdAsync(
+        int idExpediente)
     {
         using var connection = _connectionFactory.CreateConnection();
 
         return await connection.QueryFirstOrDefaultAsync<Expediente>(
             "dbo.sp_ObtenerExpedientePorId",
             new { IdExpediente = idExpediente },
-            commandType: CommandType.StoredProcedure
-        );
+            commandType: CommandType.StoredProcedure);
     }
 
     public async Task<int> CrearExpedienteAsync(Expediente expediente)
@@ -48,16 +49,19 @@ public class ExpedienteRepository : IExpedienteRepository
                 expediente.Codigo,
                 expediente.Nombre,
                 expediente.Identificacion,
+                expediente.Correo,
+                expediente.Telefono,
                 expediente.Departamento,
                 expediente.Cargo,
+                expediente.FechaIngreso,
                 expediente.IdInstitucion,
                 expediente.IdUsuario
             },
-            commandType: CommandType.StoredProcedure
-        );
+            commandType: CommandType.StoredProcedure);
     }
 
-    public async Task<bool> ActualizarExpedienteAsync(Expediente expediente)
+    public async Task<bool> ActualizarExpedienteAsync(
+        Expediente expediente)
     {
         using var connection = _connectionFactory.CreateConnection();
 
@@ -69,11 +73,13 @@ public class ExpedienteRepository : IExpedienteRepository
                 expediente.Codigo,
                 expediente.Nombre,
                 expediente.Identificacion,
+                expediente.Correo,
+                expediente.Telefono,
                 expediente.Departamento,
-                expediente.Cargo
+                expediente.Cargo,
+                expediente.FechaIngreso
             },
-            commandType: CommandType.StoredProcedure
-        );
+            commandType: CommandType.StoredProcedure);
     }
 
     public async Task<bool> EliminarExpedienteAsync(int idExpediente)
@@ -83,7 +89,6 @@ public class ExpedienteRepository : IExpedienteRepository
         return await connection.QuerySingleAsync<bool>(
             "dbo.sp_EliminarExpediente",
             new { IdExpediente = idExpediente },
-            commandType: CommandType.StoredProcedure
-        );
+            commandType: CommandType.StoredProcedure);
     }
 }

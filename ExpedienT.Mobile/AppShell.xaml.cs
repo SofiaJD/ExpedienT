@@ -17,5 +17,13 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(
             nameof(CrearExpedientePage),
             typeof(CrearExpedientePage));
+
+        Routing.RegisterRoute(
+            nameof(DetalleExpedientePage),
+            typeof(DetalleExpedientePage));
+
+        Routing.RegisterRoute(
+            nameof(EditarExpedientePage),
+            typeof(EditarExpedientePage));
     }
 }

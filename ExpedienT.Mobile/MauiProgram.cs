@@ -50,12 +50,16 @@ public static class MauiProgram
         builder.Services.AddTransient<DashboardViewModel>();
         builder.Services.AddTransient<ExpedienteViewModel>();
         builder.Services.AddTransient<CrearExpedienteViewModel>();
+        builder.Services.AddTransient<DetalleExpedienteViewModel>();
+        builder.Services.AddTransient<EditarExpedienteViewModel>();
 
         // Vistas
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<DashboardPage>();
         builder.Services.AddTransient<ExpedientesPage>();
         builder.Services.AddTransient<CrearExpedientePage>();
+        builder.Services.AddTransient<DetalleExpedientePage>();
+        builder.Services.AddTransient<EditarExpedientePage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

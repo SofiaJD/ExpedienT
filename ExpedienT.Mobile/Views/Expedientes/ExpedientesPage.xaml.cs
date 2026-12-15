@@ -1,4 +1,5 @@
-﻿using ExpedienT.Mobile.ViewModels.Expedientes;
+﻿using ExpedienT.Mobile.Models.Expedientes;
+using ExpedienT.Mobile.ViewModels.Expedientes;
 
 namespace ExpedienT.Mobile.Views.Expedientes;
 
@@ -28,4 +29,22 @@ public partial class ExpedientesPage : ContentPage
         await Shell.Current.GoToAsync(
             nameof(CrearExpedientePage));
     }
+
+
+    private async void OnExpedienteTapped(
+        object sender,
+        TappedEventArgs e)
+    {
+        if (sender is not Border border ||
+            border.BindingContext is not ExpedienteDto expediente)
+            return;
+
+        await Shell.Current.GoToAsync(
+            nameof(DetalleExpedientePage),
+            new Dictionary<string, object>
+            {
+            { "IdExpediente", expediente.IdExpediente }
+            });
+    }
+
 }

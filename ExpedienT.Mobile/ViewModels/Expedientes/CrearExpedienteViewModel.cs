@@ -15,12 +15,14 @@ public class CrearExpedienteViewModel : INotifyPropertyChanged
     private string _identificacion = string.Empty;
     private string _departamento = string.Empty;
     private string _cargo = string.Empty;
+    private string _correo = string.Empty;
+    private string _telefono = string.Empty;
+    private DateTime _fechaIngresoSeleccionada = DateTime.Today;
 
     private bool _isBusy;
     private string _mensajeError = string.Empty;
 
     public event PropertyChangedEventHandler? PropertyChanged;
-
     public event Action? RegistroCompletado;
 
     public string Codigo
@@ -73,6 +75,36 @@ public class CrearExpedienteViewModel : INotifyPropertyChanged
         }
     }
 
+    public string Correo
+    {
+        get => _correo;
+        set
+        {
+            _correo = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string Telefono
+    {
+        get => _telefono;
+        set
+        {
+            _telefono = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public DateTime FechaIngresoSeleccionada
+    {
+        get => _fechaIngresoSeleccionada;
+        set
+        {
+            _fechaIngresoSeleccionada = value;
+            OnPropertyChanged();
+        }
+    }
+
     public bool IsBusy
     {
         get => _isBusy;
@@ -101,7 +133,6 @@ public class CrearExpedienteViewModel : INotifyPropertyChanged
     public bool HayError => !string.IsNullOrWhiteSpace(MensajeError);
 
     public ICommand RegistrarCommand { get; }
-
     public ICommand CancelarCommand { get; }
 
     public CrearExpedienteViewModel(
@@ -136,8 +167,15 @@ public class CrearExpedienteViewModel : INotifyPropertyChanged
                 Codigo = Codigo.Trim(),
                 Nombre = Nombre.Trim(),
                 Identificacion = Identificacion.Trim(),
+                Correo = string.IsNullOrWhiteSpace(Correo)
+                    ? null
+                    : Correo.Trim(),
+                Telefono = string.IsNullOrWhiteSpace(Telefono)
+                    ? null
+                    : Telefono.Trim(),
                 Departamento = Departamento.Trim(),
-                Cargo = Cargo.Trim()
+                Cargo = Cargo.Trim(),
+                FechaIngreso = FechaIngresoSeleccionada
             };
 
             await _expedienteService.RegistrarExpedienteAsync(
@@ -210,8 +248,11 @@ public class CrearExpedienteViewModel : INotifyPropertyChanged
         Codigo = string.Empty;
         Nombre = string.Empty;
         Identificacion = string.Empty;
+        Correo = string.Empty;
+        Telefono = string.Empty;
         Departamento = string.Empty;
         Cargo = string.Empty;
+        FechaIngresoSeleccionada = DateTime.Today;
         MensajeError = string.Empty;
     }
 
