@@ -1,34 +1,40 @@
-﻿using Microsoft.Extensions.Logging;
-using ExpedienT.Mobile.Configuration;
+﻿using ExpedienT.Mobile.Configuration;
+using Microsoft.Extensions.Logging;
 
-namespace ExpedienT.Mobile
+namespace ExpedienT.Mobile;
+
+public static class MauiProgram
 {
-    public static class MauiProgram
+    public static MauiApp CreateMauiApp()
     {
-        public static MauiApp CreateMauiApp()
-        {
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .ConfigureFonts(fonts =>
-                {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
+        var builder = MauiApp.CreateBuilder();
 
-            builder.Services.AddSingleton(sp =>
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
             {
-                return new HttpClient
-                {
-                    BaseAddress = new Uri(ApiSettings.BaseUrl)
-                };
+                fonts.AddFont(
+                    "OpenSans-Regular.ttf",
+                    "AppFontRegular");
+
+                fonts.AddFont(
+                    "OpenSans-Semibold.ttf",
+                    "AppFontSemibold");
             });
 
+        // Comunicación con ExpedienT.Api
+        builder.Services.AddSingleton(sp =>
+        {
+            return new HttpClient
+            {
+                BaseAddress = new Uri(ApiSettings.BaseUrl)
+            };
+        });
+
 #if DEBUG
-            builder.Logging.AddDebug();
+        builder.Logging.AddDebug();
 #endif
 
-            return builder.Build();
-        }
+        return builder.Build();
     }
 }
