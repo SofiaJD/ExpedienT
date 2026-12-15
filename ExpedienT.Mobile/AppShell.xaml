@@ -4,6 +4,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:auth="clr-namespace:ExpedienT.Mobile.Views.Autenticacion"
+    xmlns:dashboard="clr-namespace:ExpedienT.Mobile.Views.Dashboard"
+    xmlns:expedientes="clr-namespace:ExpedienT.Mobile.Views.Expedientes"
     Title="Expedien-T"
     Shell.NavBarIsVisible="False"
     Shell.FlyoutBehavior="Disabled">
@@ -12,5 +14,15 @@
         Title="Bienvenida"
         ContentTemplate="{DataTemplate auth:SplashPage}"
         Route="splash" />
+
+    <ShellContent
+        Title="Inicio"
+        ContentTemplate="{DataTemplate dashboard:DashboardPage}"
+        Route="inicio" />
+
+    <ShellContent
+        Title="Expedientes"
+        ContentTemplate="{DataTemplate expedientes:ExpedientesPage}"
+        Route="expedientes" />
 
 </Shell>

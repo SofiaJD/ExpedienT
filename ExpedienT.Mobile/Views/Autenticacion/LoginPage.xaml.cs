@@ -21,9 +21,9 @@ public partial class LoginPage : ContentPage
 
     private async void OnLoginExitoso(LoginResponseDto respuesta)
     {
-        await Shell.Current.GoToAsync(
-            nameof(DashboardPage));
+        await Shell.Current.GoToAsync("//inicio");
     }
+
 
     protected override void OnDisappearing()
     {

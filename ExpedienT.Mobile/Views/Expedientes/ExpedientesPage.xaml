@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="ExpedienT.Mobile.Views.Expedientes.ExpedientesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:expedientes="clr-namespace:ExpedienT.Mobile.Models.Expedientes"
+    xmlns:componentes="clr-namespace:ExpedienT.Mobile.Views.Componentes"
+    Title="Expedientes"
+    BackgroundColor="{StaticResource FondoPrincipal}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Encabezado -->
+        <Grid
+            Grid.Row="0"
+            Padding="22,18"
+            BackgroundColor="{StaticResource Blanco}"
+            ColumnDefinitions="*">
+
+            <VerticalStackLayout Spacing="4">
+                <Label
+                    Text="Expedientes"
+                    FontFamily="AppFontSemibold"
+                    FontSize="23"
+                    TextColor="{StaticResource AzulOscuro}" />
+
+                <Label
+                    Text="Consulta y administra los expedientes de tu institución"
+                    FontSize="12"
+                    TextColor="{StaticResource TextoSecundario}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Contenido -->
+        <Grid
+            Grid.Row="1"
+            RowDefinitions="Auto,*"
+            Padding="20,20,20,10">
+
+            <!-- Resumen -->
+            <Grid
+                Grid.Row="0"
+                ColumnDefinitions="*,Auto"
+                Margin="0,0,0,18">
+
+                <VerticalStackLayout Spacing="3">
+                    <Label
+                        Text="Todos los expedientes"
+                        FontFamily="AppFontSemibold"
+                        FontSize="18"
+                        TextColor="{StaticResource AzulOscuro}" />
+
+                    <Label
+                        Text="Listado de registros institucionales"
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}" />
+                </VerticalStackLayout>
+
+                <Border
+                    Grid.Column="1"
+                    BackgroundColor="{StaticResource AzulClaro}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12,7"
+                    VerticalOptions="Center">
+
+                    <Label
+                        Text="{Binding Expedientes.Count, StringFormat='{}{0} registros'}"
+                        FontSize="11"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource AzulOscuro}" />
+                </Border>
+            </Grid>
+
+            <!-- Lista y estados -->
+            <Grid Grid.Row="1">
+
+                <CollectionView
+                    ItemsSource="{Binding Expedientes}"
+                    SelectionMode="None"
+                    IsVisible="{Binding HayExpedientes}">
+
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout
+                            Orientation="Vertical"
+                            ItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="expedientes:ExpedienteDto">
+
+                            <Border
+                                BackgroundColor="{StaticResource Blanco}"
+                                Stroke="{StaticResource Borde}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 17"
+                                Padding="15">
+
+                                <VerticalStackLayout Spacing="12">
+
+                                    <!-- Código y estado -->
+                                    <Grid ColumnDefinitions="*,Auto">
+
+                                        <Label
+                                            Text="{Binding Codigo}"
+                                            FontFamily="AppFontSemibold"
+                                            FontSize="13"
+                                            TextColor="{StaticResource Azul}"
+                                            VerticalOptions="Center" />
+
+                                        <Border
+                                            Grid.Column="1"
+                                            BackgroundColor="{StaticResource AzulClaro}"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 9"
+                                            Padding="9,5">
+
+                                            <Label
+                                                Text="{Binding Estado}"
+                                                FontSize="10"
+                                                FontAttributes="Bold"
+                                                TextColor="{StaticResource AzulOscuro}" />
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Nombre -->
+                                    <Label
+                                        Text="{Binding Nombre}"
+                                        FontFamily="AppFontSemibold"
+                                        FontSize="16"
+                                        TextColor="{StaticResource TextoPrincipal}"
+                                        LineBreakMode="WordWrap" />
+
+                                    <!-- Identificación -->
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+
+                                        <Label
+                                            Text="Identificación:"
+                                            FontSize="11"
+                                            TextColor="{StaticResource TextoSecundario}" />
+
+                                        <Label
+                                            Grid.Column="1"
+                                            Text="{Binding Identificacion}"
+                                            FontSize="11"
+                                            TextColor="{StaticResource TextoPrincipal}" />
+                                    </Grid>
+
+                                    <BoxView
+                                        HeightRequest="1"
+                                        Color="{StaticResource Separador}" />
+
+                                    <!-- Información adicional -->
+                                    <Grid
+                                        ColumnDefinitions="*,*"
+                                        ColumnSpacing="10">
+
+                                        <VerticalStackLayout Spacing="4">
+                                            <Label
+                                                Text="Departamento"
+                                                FontSize="10"
+                                                TextColor="{StaticResource TextoSecundario}" />
+
+                                            <Label
+                                                Text="{Binding Departamento, TargetNullValue='No especificado'}"
+                                                FontSize="12"
+                                                TextColor="{StaticResource TextoPrincipal}"
+                                                LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+
+                                        <VerticalStackLayout
+                                            Grid.Column="1"
+                                            Spacing="4">
+
+                                            <Label
+                                                Text="Fecha de registro"
+                                                FontSize="10"
+                                                TextColor="{StaticResource TextoSecundario}" />
+
+                                            <Label
+                                                Text="{Binding FechaRegistro, StringFormat='{0:dd/MM/yyyy}'}"
+                                                FontSize="12"
+                                                TextColor="{StaticResource TextoPrincipal}" />
+                                        </VerticalStackLayout>
+
+                                    </Grid>
+
+                                </VerticalStackLayout>
+                            </Border>
+
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- Indicador de carga -->
+                <VerticalStackLayout
+                    IsVisible="{Binding IsBusy}"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Spacing="12">
+
+                    <ActivityIndicator
+                        IsRunning="{Binding IsBusy}"
+                        Color="{StaticResource Azul}"
+                        WidthRequest="40"
+                        HeightRequest="40" />
+
+                    <Label
+                        Text="Cargando expedientes..."
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}" />
+                </VerticalStackLayout>
+
+                <!-- Error -->
+                <VerticalStackLayout
+                    IsVisible="{Binding HayError}"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Spacing="12"
+                    Padding="25">
+
+                    <Label
+                        Text="No fue posible cargar los expedientes"
+                        FontFamily="AppFontSemibold"
+                        FontSize="15"
+                        TextColor="{StaticResource Error}"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="{Binding MensajeError}"
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}"
+                        HorizontalTextAlignment="Center" />
+
+                    <Button
+                        Text="Intentar nuevamente"
+                        Command="{Binding ActualizarCommand}"
+                        BackgroundColor="{StaticResource Azul}"
+                        TextColor="{StaticResource Blanco}"
+                        CornerRadius="12"
+                        FontSize="12"
+                        HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <!-- Lista vacía -->
+                <VerticalStackLayout
+                    IsVisible="{Binding ListaVacia}"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Spacing="12"
+                    Padding="25">
+
+                    <Border
+                        WidthRequest="66"
+                        HeightRequest="66"
+                        BackgroundColor="{StaticResource AzulClaro}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 22"
+                        HorizontalOptions="Center">
+
+                        <Path
+                            Data="M6,3 H15 L19,7 V21 H6 Z M15,3 V7 H19 M9,12 H16 M9,16 H16"
+                            Stroke="{StaticResource Azul}"
+                            StrokeThickness="1.8"
+                            StrokeLineJoin="Round"
+                            Fill="Transparent"
+                            WidthRequest="30"
+                            HeightRequest="30"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+
+                    <Label
+                        Text="No hay expedientes registrados"
+                        FontFamily="AppFontSemibold"
+                        FontSize="15"
+                        TextColor="{StaticResource TextoPrincipal}"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="Cuando registres nuevos expedientes, aparecerán en esta sección."
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+            </Grid>
+        </Grid>
+
+        <!-- Navegación inferior reutilizable -->
+        <componentes:MenuInferior
+            Grid.Row="2"
+            PaginaActiva="Expedientes" />
+
+    </Grid>
+</ContentPage>

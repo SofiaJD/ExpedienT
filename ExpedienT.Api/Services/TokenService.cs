@@ -20,17 +20,22 @@ public class TokenService
 
     public LoginResponseDto GenerarToken(Usuario usuario)
     {
-        var fechaExpiracion = DateTime.UtcNow.AddMinutes(_settings.ExpirationMinutes);
+        var fechaExpiracion = DateTime.UtcNow.AddMinutes(
+            _settings.ExpirationMinutes
+        );
 
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
             new(ClaimTypes.Name, usuario.Nombre),
             new(ClaimTypes.Email, usuario.Correo),
-            new(ClaimTypes.Role, usuario.IdRol.ToString())
+            new(ClaimTypes.Role, usuario.IdRol.ToString()),
+            new("IdInstitucion", usuario.IdInstitucion.ToString())
         };
 
-        var clave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
+        var clave = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(_settings.SecretKey)
+        );
 
         var credenciales = new SigningCredentials(
             clave,
@@ -53,7 +58,8 @@ public class TokenService
             IdUsuario = usuario.IdUsuario,
             Nombre = usuario.Nombre,
             Correo = usuario.Correo,
-            IdRol = usuario.IdRol
+            IdRol = usuario.IdRol,
+            IdInstitucion = usuario.IdInstitucion
         };
     }
 }

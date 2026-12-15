@@ -9,4 +9,6 @@ public class LoginResponseDto
     public string Nombre { get; set; } = string.Empty;
     public string Correo { get; set; } = string.Empty;
     public int IdRol { get; set; }
+    public int IdInstitucion { get; set; }
+
 }
