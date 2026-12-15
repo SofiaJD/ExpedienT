@@ -146,6 +146,18 @@
                                 FontSize="12"
                                 TextColor="{StaticResource TextoSecundario}" />
 
+                            <!-- Documentos adjuntos -->
+                            <Button
+                                Text="Ver documentos adjuntos"
+                                Clicked="OnDocumentosClicked"
+                                BackgroundColor="{StaticResource AzulClaro}"
+                                TextColor="{StaticResource AzulOscuro}"
+                                FontAttributes="Bold"
+                                FontSize="14"
+                                CornerRadius="10"
+                                HeightRequest="50"
+                                Margin="0,8,0,0" />
+
                             <!-- Eliminar -->
                             <Button
                                 Text="Eliminar expediente"
@@ -156,7 +168,7 @@
                                 FontSize="14"
                                 CornerRadius="10"
                                 HeightRequest="50"
-                                Margin="0,12,0,20" />
+                                Margin="0,4,0,10" />
 
                         </VerticalStackLayout>
                     </Border>

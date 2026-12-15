@@ -1,6 +1,7 @@
 ﻿
 using ExpedienT.Mobile.Services.Expedientes;
 using ExpedienT.Mobile.ViewModels.Expedientes;
+using ExpedienT.Mobile.Views.Documentos;
 
 namespace ExpedienT.Mobile.Views.Expedientes;
 
@@ -116,5 +117,19 @@ public partial class DetalleExpedientePage : ContentPage, IQueryAttributable
         {
             _eliminando = false;
         }
+    }
+
+    private async void OnDocumentosClicked(object sender, EventArgs e)
+    {
+        if (_viewModel.Expediente is null ||
+            _viewModel.Expediente.IdExpediente <= 0)
+            return;
+
+        await Shell.Current.GoToAsync(
+            nameof(DocumentosPage),
+            new Dictionary<string, object>
+            {
+                { "IdExpediente", _viewModel.Expediente.IdExpediente }
+            });
     }
 }

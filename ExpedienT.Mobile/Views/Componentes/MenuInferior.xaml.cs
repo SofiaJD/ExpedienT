@@ -40,12 +40,22 @@ public partial class MenuInferior : ContentView
 
         bool inicioActivo = PaginaActiva == "Inicio";
         bool expedientesActivo = PaginaActiva == "Expedientes";
+        bool documentosActivo = PaginaActiva == "Documentos";
 
         IconoInicio.Stroke = inicioActivo ? azul : secundario;
         TextoInicio.TextColor = inicioActivo ? azul : secundario;
 
         IconoExpedientes.Stroke = expedientesActivo ? azul : secundario;
         TextoExpedientes.TextColor = expedientesActivo ? azul : secundario;
+
+        // Los elementos de documentos se identificarán mediante su posición.
+        var opcionDocumentos = (VerticalStackLayout)((Grid)Content).Children[2];
+        var iconoDocumentos = (Microsoft.Maui.Controls.Shapes.Path)opcionDocumentos.Children[0];
+
+        var textoDocumentos = (Label)opcionDocumentos.Children[1];
+
+        iconoDocumentos.Stroke = documentosActivo ? azul : secundario;
+        textoDocumentos.TextColor = documentosActivo ? azul : secundario;
     }
 
     private async void OnInicioClicked(object sender, TappedEventArgs e)
