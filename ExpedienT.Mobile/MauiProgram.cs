@@ -8,6 +8,7 @@ using ExpedienT.Mobile.ViewModels.Expedientes;
 using ExpedienT.Mobile.Views.Autenticacion;
 using ExpedienT.Mobile.Views.Dashboard;
 using ExpedienT.Mobile.Views.Expedientes;
+using ExpedienT.Mobile.Services;
 using Microsoft.Extensions.Logging;
 using ExpedienT.Mobile.Services.Categorias;
 using ExpedienT.Mobile.Services.Documentos;
@@ -50,6 +51,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ExpedienteService>();
         builder.Services.AddSingleton<CategoriaService>();
         builder.Services.AddSingleton<DocumentoService>();
+        builder.Services.AddSingleton<DispositivoService>();
+
 
         // ViewModels
         builder.Services.AddTransient<LoginViewModel>();

@@ -1,4 +1,6 @@
-﻿using ExpedienT.Mobile.ViewModels.Documentos;
+﻿using ExpedienT.Mobile.Services;
+using ExpedienT.Mobile.Services.Autenticacion;
+using ExpedienT.Mobile.ViewModels.Documentos;
 using Microsoft.Maui.Storage;
 
 namespace ExpedienT.Mobile.Views.Documentos;
@@ -6,15 +8,22 @@ namespace ExpedienT.Mobile.Views.Documentos;
 public partial class DocumentosPage : ContentPage, IQueryAttributable
 {
     private readonly DocumentosViewModel _viewModel;
+    private readonly DispositivoService _dispositivoService;
+    private readonly AuthService _authService;
     private int _idExpediente;
     private bool _cargando;
     private FileResult? _archivoSeleccionado;
 
-    public DocumentosPage(DocumentosViewModel viewModel)
+    public DocumentosPage(
+        DocumentosViewModel viewModel,
+        DispositivoService dispositivoService,
+        AuthService authService)
     {
         InitializeComponent();
 
         _viewModel = viewModel;
+        _dispositivoService = dispositivoService;
+        _authService = authService;
         BindingContext = _viewModel;
     }
 
@@ -143,6 +152,36 @@ public partial class DocumentosPage : ContentPage, IQueryAttributable
         }
     }
 
+    // NUEVO (Punto 2): Capturar documento directamente con la cámara del dispositivo
+    private async void OnTomarFotoClicked(
+        object sender,
+        EventArgs e)
+    {
+        try
+        {
+            var foto = await _dispositivoService.TomarFotoDocumentoAsync();
+            if (foto is null)
+                return;
+
+            _archivoSeleccionado = foto;
+            _viewModel.NombreArchivoSeleccionado = foto.FileName;
+            _viewModel.MensajeError = string.Empty;
+            _dispositivoService.NotificarVibracionExito();
+        }
+        catch (PermissionException ex)
+        {
+            await DisplayAlertAsync("Permiso requerido", ex.Message, "Aceptar");
+        }
+        catch (NotSupportedException ex)
+        {
+            await DisplayAlertAsync("No disponible", ex.Message, "Aceptar");
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("Error", "No fue posible capturar la fotografía.", "Aceptar");
+        }
+    }
+
     private async void OnGuardarDocumentoClicked(
         object sender,
         EventArgs e)
@@ -155,6 +194,7 @@ public partial class DocumentosPage : ContentPage, IQueryAttributable
         if (guardado)
         {
             _archivoSeleccionado = null;
+            _dispositivoService.NotificarVibracionExito(); // Mejora UX
 
             await DisplayAlertAsync(
                 editando ? "Documento actualizado" : "Documento registrado",
@@ -203,6 +243,16 @@ public partial class DocumentosPage : ContentPage, IQueryAttributable
         object sender,
         EventArgs e)
     {
+        // Control de acceso por rol (Punto 1)
+        if (!_authService.EsAdministrador)
+        {
+            await DisplayAlertAsync(
+                "Acceso denegado",
+                "Solo los usuarios con rol de Administrador pueden eliminar documentos.",
+                "Entendido");
+            return;
+        }
+
         if (sender is not Button boton ||
             boton.CommandParameter is not DocumentoItemViewModel documento)
             return;
@@ -221,6 +271,8 @@ public partial class DocumentosPage : ContentPage, IQueryAttributable
 
         if (eliminado)
         {
+            _dispositivoService.NotificarVibracionExito(); // Mejora UX
+
             await DisplayAlertAsync(
                 "Documento eliminado",
                 "El documento se eliminó correctamente.",
