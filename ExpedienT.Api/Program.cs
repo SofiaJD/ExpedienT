@@ -1,13 +1,12 @@
-
+using System.Security.Claims;
+using System.Text;
 using ExpedienT.Api.Configuration;
 using ExpedienT.Api.Services;
-using ExpedienT.Data.Connection;
 using ExpedienT.Core.Interfaces;
+using ExpedienT.Data.Connection;
 using ExpedienT.Data.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Security.Claims;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +29,30 @@ if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) ||
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("Jwt")
 );
+
+// CORS
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ExpedienTPolicy", policy =>
+    {
+        if (allowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins)
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        }
+        else if (builder.Environment.IsDevelopment())
+        {
+            policy.AllowAnyOrigin()
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        }
+    });
+});
 
 // Servicios
 builder.Services.AddControllers();
@@ -55,18 +78,16 @@ builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<IInstitucionRepository, InstitucionRepository>();
 builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
 
+// Servicios de dominio y aplicación
 builder.Services.AddScoped<IArchivoStorageService, ArchivoStorageService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<CategoriaService>();
 builder.Services.AddScoped<InstitucionService>();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<NotificacionService>();
-
-// Servicios de aplicación
 builder.Services.AddScoped<TokenService>();
 
 // Autenticación JWT
-
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -77,6 +98,7 @@ builder.Services
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
 
             ValidIssuer = jwtSettings.Issuer,
             ValidAudience = jwtSettings.Audience,
@@ -111,7 +133,8 @@ builder.Services
                     .GetRequiredService<ILogger<Program>>();
 
                 logger.LogWarning(
-                    "JWT Challenge. Error: {Error}. Descripción: {Descripcion}",
+                    "JWT Challenge en {Ruta}. Error: {Error}. Descripción: {Descripcion}",
+                    context.Request.Path,
                     context.Error,
                     context.ErrorDescription
                 );
@@ -124,21 +147,26 @@ builder.Services
                 var logger = context.HttpContext.RequestServices
                     .GetRequiredService<ILogger<Program>>();
 
-                var tieneEncabezado = context.Request.Headers
-                    .ContainsKey("Authorization");
-
-                logger.LogInformation(
-                    "Solicitud JWT recibida. Ruta: {Ruta}. Encabezado Authorization presente: {Presente}",
+                logger.LogDebug(
+                    "Solicitud JWT recibida en {Ruta}. Authorization presente: {Presente}",
                     context.Request.Path,
-                    tieneEncabezado
+                    context.Request.Headers.ContainsKey("Authorization")
                 );
 
                 return Task.CompletedTask;
-            },
+            }
         };
     });
 
-builder.Services.AddAuthorization();
+// Autorización y políticas
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("SoloAdministrador", policy =>
+        policy.RequireRole("Administrador", "Admin", "1"));
+
+    options.AddPolicy("UsuarioAutenticado", policy =>
+        policy.RequireAuthenticatedUser());
+});
 
 // OpenAPI
 builder.Services.AddOpenApi(options =>
@@ -197,6 +225,8 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+
+app.UseCors("ExpedienTPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,4 +1,3 @@
-﻿
 using System.Security.Claims;
 using ExpedienT.Core.DTOs.Documentos;
 using ExpedienT.Core.Entities;
@@ -17,6 +16,7 @@ public class DocumentosController : ControllerBase
     private readonly IHistorialRepository _historialRepository;
     private readonly IArchivoStorageService _archivoStorage;
     private readonly IConfiguration _configuration;
+    private readonly ILogger<DocumentosController> _logger;
 
     private static readonly HashSet<string> ExtensionesPermitidas =
         new(StringComparer.OrdinalIgnoreCase)
@@ -31,18 +31,19 @@ public class DocumentosController : ControllerBase
         IDocumentoRepository documentoRepository,
         IHistorialRepository historialRepository,
         IArchivoStorageService archivoStorage,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ILogger<DocumentosController> logger)
     {
         _documentoRepository = documentoRepository;
         _historialRepository = historialRepository;
         _archivoStorage = archivoStorage;
         _configuration = configuration;
+        _logger = logger;
     }
 
     // 1. Obtener documentos de un expediente
     [HttpGet("expediente/{idExpediente:int}")]
-    public async Task<IActionResult> ObtenerDocumentosPorExpediente(
-        int idExpediente)
+    public async Task<IActionResult> ObtenerDocumentosPorExpediente(int idExpediente)
     {
         if (idExpediente <= 0)
             return BadRequest("El identificador del expediente no es válido.");
@@ -74,11 +75,12 @@ public class DocumentosController : ControllerBase
     // 3. Cargar documento
     [HttpPost]
     [Consumes("multipart/form-data")]
+    [RequestSizeLimit(25 * 1024 * 1024)]
     public async Task<IActionResult> CrearDocumento(
         [FromForm] CrearDocumentoDto datos,
         [FromForm] IFormFile? archivo)
     {
-        if (datos.IdExpediente <= 0 || datos.IdCategoria <= 0)
+        if (datos is null || datos.IdExpediente <= 0 || datos.IdCategoria <= 0)
             return BadRequest("El expediente y la categoría son obligatorios.");
 
         if (archivo is null || archivo.Length == 0)
@@ -86,8 +88,8 @@ public class DocumentosController : ControllerBase
 
         var extension = Path.GetExtension(archivo.FileName);
 
-        if (!ExtensionesPermitidas.Contains(extension))
-            return BadRequest("El formato del archivo no está permitido.");
+        if (string.IsNullOrWhiteSpace(extension) || !ExtensionesPermitidas.Contains(extension))
+            return BadRequest("El formato del archivo no está permitido. Solo se admiten PDF, JPG, JPEG y PNG.");
 
         var tamanoMaximo = _configuration.GetValue<long>(
             "AlmacenamientoDocumentos:TamanoMaximoBytes",
@@ -98,8 +100,11 @@ public class DocumentosController : ControllerBase
             return BadRequest(
                 $"El archivo supera el tamaño máximo permitido de {tamanoMaximo / (1024 * 1024)} MB.");
 
-        var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var nombreLimpio = LimpiarNombreArchivo(Path.GetFileName(archivo.FileName));
+        if (string.IsNullOrWhiteSpace(nombreLimpio) || nombreLimpio.Length > 200)
+            return BadRequest("El nombre del archivo no es válido.");
 
+        var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
             return Unauthorized("No se pudo identificar al usuario autenticado.");
 
@@ -107,10 +112,10 @@ public class DocumentosController : ControllerBase
         {
             IdExpediente = datos.IdExpediente,
             IdCategoria = datos.IdCategoria,
-            NombreArchivo = Path.GetFileName(archivo.FileName),
+            NombreArchivo = nombreLimpio,
             TipoArchivo = extension.TrimStart('.').ToLowerInvariant(),
             TamanoBytes = archivo.Length,
-            Descripcion = datos.Descripcion,
+            Descripcion = datos.Descripcion?.Trim(),
             FechaVencimiento = datos.FechaVencimiento,
             IdUsuario = idUsuario
         };
@@ -131,24 +136,25 @@ public class DocumentosController : ControllerBase
             documento.IdDocumento = await _documentoRepository
                 .CrearDocumentoAsync(documento);
         }
+        catch (InvalidOperationException ex)
+        {
+            if (rutaRelativa is not null)
+            {
+                await IntentarEliminarArchivoAsync(rutaRelativa);
+            }
+
+            return BadRequest(ex.Message);
+        }
         catch
         {
             if (rutaRelativa is not null)
             {
-                try
-                {
-                    await _archivoStorage.EliminarAsync(rutaRelativa);
-                }
-                catch
-                {
-                    // Se conserva la excepción original.
-                }
+                await IntentarEliminarArchivoAsync(rutaRelativa);
             }
 
             throw;
         }
 
-        // Registrar historial después de guardar el documento.
         await _historialRepository.RegistrarHistorialAsync(new Historial
         {
             IdUsuario = idUsuario,
@@ -183,11 +189,13 @@ public class DocumentosController : ControllerBase
             return NotFound("El archivo físico no está disponible.");
 
         var tipoContenido = ObtenerTipoContenido(documento.TipoArchivo);
+        var nombreDescarga = LimpiarNombreArchivo(documento.NombreArchivo);
 
         return File(
             archivo,
             tipoContenido,
-            documento.NombreArchivo
+            fileDownloadName: nombreDescarga,
+            enableRangeProcessing: true
         );
     }
 
@@ -200,15 +208,15 @@ public class DocumentosController : ControllerBase
         if (idDocumento <= 0)
             return BadRequest("El identificador del documento no es válido.");
 
-        if (datos.IdCategoria <= 0 ||
+        if (datos is null ||
+            datos.IdCategoria <= 0 ||
             string.IsNullOrWhiteSpace(datos.NombreArchivo) ||
-            datos.NombreArchivo.Length > 200)
+            datos.NombreArchivo.Trim().Length > 200)
         {
             return BadRequest("Los datos del documento no son válidos.");
         }
 
         var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
         if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
             return Unauthorized("No se pudo identificar al usuario autenticado.");
 
@@ -219,8 +227,8 @@ public class DocumentosController : ControllerBase
             return NotFound("No se encontró el documento solicitado.");
 
         documentoExistente.IdCategoria = datos.IdCategoria;
-        documentoExistente.NombreArchivo = datos.NombreArchivo.Trim();
-        documentoExistente.Descripcion = datos.Descripcion;
+        documentoExistente.NombreArchivo = LimpiarNombreArchivo(datos.NombreArchivo.Trim());
+        documentoExistente.Descripcion = datos.Descripcion?.Trim();
         documentoExistente.FechaVencimiento = datos.FechaVencimiento;
 
         var actualizado = await _documentoRepository
@@ -248,7 +256,6 @@ public class DocumentosController : ControllerBase
             return BadRequest("El identificador del documento no es válido.");
 
         var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
         if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
             return Unauthorized("No se pudo identificar al usuario autenticado.");
 
@@ -270,12 +277,35 @@ public class DocumentosController : ControllerBase
             Detalle = $"Se eliminó el documento {documento.NombreArchivo}."
         });
 
-        await _archivoStorage.EliminarAsync(documento.RutaArchivo);
+        await IntentarEliminarArchivoAsync(documento.RutaArchivo);
 
         return NoContent();
     }
 
     // Métodos auxiliares
+    private async Task IntentarEliminarArchivoAsync(string rutaRelativa)
+    {
+        try
+        {
+            await _archivoStorage.EliminarAsync(rutaRelativa);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "No se pudo eliminar el archivo físico {Ruta}.", rutaRelativa);
+        }
+    }
+
+    private static string LimpiarNombreArchivo(string nombre)
+    {
+        var sinCaracteresInvalidos = string.Concat(
+            nombre.Where(c => !Path.GetInvalidFileNameChars().Contains(c))
+        ).Trim();
+
+        return string.IsNullOrWhiteSpace(sinCaracteresInvalidos)
+            ? "documento"
+            : sinCaracteresInvalidos;
+    }
+
     private static DocumentoDto MapearDocumento(Documento documento)
     {
         return new DocumentoDto

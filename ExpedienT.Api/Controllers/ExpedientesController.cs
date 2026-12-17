@@ -1,9 +1,9 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
+using ExpedienT.Core.DTOs.Expedientes;
 using ExpedienT.Core.Entities;
 using ExpedienT.Core.Interfaces;
-using ExpedienT.Core.DTOs.Expedientes;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ExpedienT.Api.Controllers;
 
@@ -52,22 +52,33 @@ public class ExpedientesController : ControllerBase
 
     // 3. Crear expediente
     [HttpPost]
-    public async Task<IActionResult> CrearExpediente(CrearExpedienteDto dto)
+    public async Task<IActionResult> CrearExpediente([FromBody] CrearExpedienteDto dto)
     {
-        var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var errorValidacion = ValidarDatosExpediente(
+            dto.Codigo,
+            dto.Nombre,
+            dto.Identificacion,
+            dto.IdInstitucion
+        );
 
+        if (errorValidacion is not null)
+            return BadRequest(errorValidacion);
+
+        var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
             return Unauthorized("No se pudo identificar al usuario autenticado.");
 
+        var codigoLimpio = dto.Codigo.Trim();
+
         var expediente = new Expediente
         {
-            Codigo = dto.Codigo,
-            Nombre = dto.Nombre,
-            Identificacion = dto.Identificacion,
-            Correo = dto.Correo,
-            Telefono = dto.Telefono,
-            Departamento = dto.Departamento,
-            Cargo = dto.Cargo,
+            Codigo = codigoLimpio,
+            Nombre = dto.Nombre.Trim(),
+            Identificacion = dto.Identificacion.Trim(),
+            Correo = dto.Correo?.Trim(),
+            Telefono = dto.Telefono?.Trim(),
+            Departamento = dto.Departamento?.Trim(),
+            Cargo = dto.Cargo?.Trim(),
             FechaIngreso = dto.FechaIngreso,
             IdInstitucion = dto.IdInstitucion,
             IdUsuario = idUsuario
@@ -80,7 +91,7 @@ public class ExpedientesController : ControllerBase
             IdUsuario = idUsuario,
             IdExpediente = idExpediente,
             Accion = "Expediente creado",
-            Detalle = $"Se creó el expediente {dto.Codigo}."
+            Detalle = $"Se creó el expediente {codigoLimpio}."
         });
 
         return CreatedAtAction(
@@ -94,27 +105,44 @@ public class ExpedientesController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> ActualizarExpediente(
         int id,
-        ActualizarExpedienteDto dto)
+        [FromBody] ActualizarExpedienteDto dto)
     {
         if (id <= 0)
             return BadRequest("El identificador del expediente no es válido.");
 
-        var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var errorValidacion = ValidarDatosExpediente(
+            dto.Codigo,
+            dto.Nombre,
+            dto.Identificacion,
+            idInstitucion: 1
+        );
 
+        if (errorValidacion is not null)
+            return BadRequest(errorValidacion);
+
+        var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
             return Unauthorized("No se pudo identificar al usuario autenticado.");
+
+        var expedienteExistente = await _expedienteRepository.ObtenerExpedientePorIdAsync(id);
+        if (expedienteExistente is null)
+            return NotFound("No se encontró el expediente.");
+
+        var codigoLimpio = dto.Codigo.Trim();
 
         var expediente = new Expediente
         {
             IdExpediente = id,
-            Codigo = dto.Codigo,
-            Nombre = dto.Nombre,
-            Identificacion = dto.Identificacion,
-            Correo = dto.Correo,
-            Telefono = dto.Telefono,
-            Departamento = dto.Departamento,
-            Cargo = dto.Cargo,
-            FechaIngreso = dto.FechaIngreso
+            Codigo = codigoLimpio,
+            Nombre = dto.Nombre.Trim(),
+            Identificacion = dto.Identificacion.Trim(),
+            Correo = dto.Correo?.Trim(),
+            Telefono = dto.Telefono?.Trim(),
+            Departamento = dto.Departamento?.Trim(),
+            Cargo = dto.Cargo?.Trim(),
+            FechaIngreso = dto.FechaIngreso,
+            IdInstitucion = expedienteExistente.IdInstitucion,
+            IdUsuario = expedienteExistente.IdUsuario
         };
 
         var actualizado = await _expedienteRepository.ActualizarExpedienteAsync(expediente);
@@ -127,7 +155,7 @@ public class ExpedientesController : ControllerBase
             IdUsuario = idUsuario,
             IdExpediente = id,
             Accion = "Expediente actualizado",
-            Detalle = $"Se actualizaron los datos del expediente {dto.Codigo}."
+            Detalle = $"Se actualizaron los datos del expediente {codigoLimpio}."
         });
 
         return NoContent();
@@ -141,9 +169,12 @@ public class ExpedientesController : ControllerBase
             return BadRequest("El identificador del expediente no es válido.");
 
         var usuarioClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
         if (!int.TryParse(usuarioClaim, out var idUsuario) || idUsuario <= 0)
             return Unauthorized("No se pudo identificar al usuario autenticado.");
+
+        var expediente = await _expedienteRepository.ObtenerExpedientePorIdAsync(id);
+        if (expediente is null)
+            return NotFound("No se encontró un expediente activo con ese identificador.");
 
         var eliminado = await _expedienteRepository.EliminarExpedienteAsync(id);
 
@@ -155,9 +186,30 @@ public class ExpedientesController : ControllerBase
             IdUsuario = idUsuario,
             IdExpediente = id,
             Accion = "Expediente eliminado",
-            Detalle = "Se desactivó el expediente."
+            Detalle = $"Se desactivó el expediente {expediente.Codigo}."
         });
 
         return NoContent();
+    }
+
+    private static string? ValidarDatosExpediente(
+        string? codigo,
+        string? nombre,
+        string? identificacion,
+        int idInstitucion)
+    {
+        if (idInstitucion <= 0)
+            return "Debe indicar una institución válida.";
+
+        if (string.IsNullOrWhiteSpace(codigo) || codigo.Trim().Length > 50)
+            return "El código del expediente es obligatorio y no debe superar los 50 caracteres.";
+
+        if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim().Length > 150)
+            return "El nombre del expediente es obligatorio y no debe superar los 150 caracteres.";
+
+        if (string.IsNullOrWhiteSpace(identificacion) || identificacion.Trim().Length > 50)
+            return "La identificación es obligatoria y no debe superar los 50 caracteres.";
+
+        return null;
     }
 }

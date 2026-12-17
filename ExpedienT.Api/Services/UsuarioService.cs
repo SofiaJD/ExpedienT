@@ -1,4 +1,3 @@
-﻿
 using ExpedienT.Core.DTOs.Usuarios;
 using ExpedienT.Core.Entities;
 using ExpedienT.Core.Interfaces;
@@ -17,21 +16,33 @@ public class UsuarioService
     public async Task<IEnumerable<UsuarioDto>> ObtenerUsuariosAsync()
     {
         var usuarios = await _usuarioRepository.ObtenerUsuariosAsync();
-
         return usuarios.Select(MapearUsuario);
     }
 
     public async Task<UsuarioDto?> ObtenerUsuarioPorIdAsync(int idUsuario)
     {
-        var usuario = await _usuarioRepository.ObtenerUsuarioPorIdAsync(idUsuario);
+        if (idUsuario <= 0)
+            return null;
 
+        var usuario = await _usuarioRepository.ObtenerUsuarioPorIdAsync(idUsuario);
         return usuario is null ? null : MapearUsuario(usuario);
     }
 
     public async Task<int> CrearUsuarioAsync(CrearUsuarioDto datos)
     {
-        var correo = datos.Correo.Trim();
+        if (string.IsNullOrWhiteSpace(datos.Nombre) ||
+            string.IsNullOrWhiteSpace(datos.Correo) ||
+            string.IsNullOrWhiteSpace(datos.Contrasena))
+        {
+            throw new ArgumentException("Nombre, correo y contraseña son obligatorios.");
+        }
 
+        if (datos.IdRol <= 0 || datos.IdInstitucion <= 0)
+        {
+            throw new ArgumentException("El rol y la institución deben ser válidos.");
+        }
+
+        var correo = datos.Correo.Trim().ToLowerInvariant();
         var usuarioExistente = await _usuarioRepository.ObtenerUsuarioPorCorreoAsync(correo);
 
         if (usuarioExistente is not null)
@@ -44,7 +55,8 @@ public class UsuarioService
             ContrasenaHash = BCrypt.Net.BCrypt.HashPassword(datos.Contrasena),
             IdRol = datos.IdRol,
             IdInstitucion = datos.IdInstitucion,
-            Estado = true
+            Estado = true,
+            FechaCreacion = DateTime.UtcNow
         };
 
         return await _usuarioRepository.CrearUsuarioAsync(usuario);
@@ -54,13 +66,14 @@ public class UsuarioService
         int idUsuario,
         ActualizarUsuarioDto datos)
     {
-        var usuarioActual = await _usuarioRepository.ObtenerUsuarioPorIdAsync(idUsuario);
+        if (idUsuario <= 0)
+            return false;
 
+        var usuarioActual = await _usuarioRepository.ObtenerUsuarioPorIdAsync(idUsuario);
         if (usuarioActual is null)
             return false;
 
-        var correo = datos.Correo.Trim();
-
+        var correo = datos.Correo.Trim().ToLowerInvariant();
         var usuarioConCorreo = await _usuarioRepository.ObtenerUsuarioPorCorreoAsync(correo);
 
         if (usuarioConCorreo is not null &&

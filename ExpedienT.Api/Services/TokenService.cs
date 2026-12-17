@@ -1,11 +1,11 @@
-﻿using ExpedienT.Api.Configuration;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using ExpedienT.Api.Configuration;
 using ExpedienT.Core.DTOs.Autenticacion;
 using ExpedienT.Core.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 
 namespace ExpedienT.Api.Services;
 
@@ -18,20 +18,32 @@ public class TokenService
         _settings = options.Value;
     }
 
-    public LoginResponseDto GenerarToken(Usuario usuario)
+    public LoginResponseDto GenerarToken(Usuario usuario, string? nombreRol = null)
     {
-        var fechaExpiracion = DateTime.UtcNow.AddMinutes(
-            _settings.ExpirationMinutes
-        );
+        var minutosExpiracion = _settings.ExpirationMinutes > 0
+            ? _settings.ExpirationMinutes
+            : 60;
+
+        var ahora = DateTime.UtcNow;
+        var fechaExpiracion = ahora.AddMinutes(minutosExpiracion);
 
         var claims = new List<Claim>
         {
+            new(JwtRegisteredClaimNames.Sub, usuario.IdUsuario.ToString()),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
             new(ClaimTypes.Name, usuario.Nombre),
             new(ClaimTypes.Email, usuario.Correo),
-            new(ClaimTypes.Role, usuario.IdRol.ToString()),
+            new("IdRol", usuario.IdRol.ToString()),
             new("IdInstitucion", usuario.IdInstitucion.ToString())
         };
+
+        if (!string.IsNullOrWhiteSpace(nombreRol))
+        {
+            claims.Add(new Claim(ClaimTypes.Role, nombreRol.Trim()));
+        }
+
+        claims.Add(new Claim(ClaimTypes.Role, usuario.IdRol.ToString()));
 
         var clave = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(_settings.SecretKey)
@@ -46,7 +58,7 @@ public class TokenService
             issuer: _settings.Issuer,
             audience: _settings.Audience,
             claims: claims,
-            notBefore: DateTime.UtcNow,
+            notBefore: ahora,
             expires: fechaExpiracion,
             signingCredentials: credenciales
         );

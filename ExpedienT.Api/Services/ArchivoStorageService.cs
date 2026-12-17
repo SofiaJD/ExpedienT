@@ -1,4 +1,4 @@
-﻿using ExpedienT.Core.Interfaces;
+using ExpedienT.Core.Interfaces;
 
 namespace ExpedienT.Api.Services;
 
@@ -30,11 +30,31 @@ public class ArchivoStorageService : IArchivoStorageService
 
     public async Task<string> GuardarAsync(Stream contenido, string extension)
     {
-        extension = extension.ToLowerInvariant();
+        ArgumentNullException.ThrowIfNull(contenido);
+
+        extension = extension.Trim().ToLowerInvariant();
 
         if (!ExtensionesPermitidas.Contains(extension))
         {
             throw new InvalidOperationException("El formato del archivo no está permitido.");
+        }
+
+        if (contenido.CanSeek)
+        {
+            contenido.Position = 0;
+        }
+
+        var esValido = await ValidarFirmaArchivoAsync(contenido, extension);
+        if (!esValido)
+        {
+            throw new InvalidOperationException(
+                "El contenido del archivo no coincide con una firma válida para la extensión indicada."
+            );
+        }
+
+        if (contenido.CanSeek)
+        {
+            contenido.Position = 0;
         }
 
         Directory.CreateDirectory(_rutaBase);
@@ -69,7 +89,9 @@ public class ArchivoStorageService : IArchivoStorageService
             rutaCompleta,
             FileMode.Open,
             FileAccess.Read,
-            FileShare.Read
+            FileShare.Read,
+            81920,
+            useAsync: true
         );
 
         return Task.FromResult<Stream?>(archivo);
@@ -112,5 +134,41 @@ public class ArchivoStorageService : IArchivoStorageService
         }
 
         return rutaCompleta;
+    }
+
+    private static async Task<bool> ValidarFirmaArchivoAsync(Stream stream, string extension)
+    {
+        var cabecera = new byte[8];
+        var leidos = await stream.ReadAsync(cabecera.AsMemory(0, cabecera.Length));
+
+        if (leidos < 4)
+            return false;
+
+        return extension switch
+        {
+            // %PDF-
+            ".pdf" => cabecera[0] == 0x25 &&
+                      cabecera[1] == 0x50 &&
+                      cabecera[2] == 0x44 &&
+                      cabecera[3] == 0x46,
+
+            // FF D8 FF
+            ".jpg" or ".jpeg" => cabecera[0] == 0xFF &&
+                                 cabecera[1] == 0xD8 &&
+                                 cabecera[2] == 0xFF,
+
+            // 89 50 4E 47 0D 0A 1A 0A
+            ".png" => leidos >= 8 &&
+                      cabecera[0] == 0x89 &&
+                      cabecera[1] == 0x50 &&
+                      cabecera[2] == 0x4E &&
+                      cabecera[3] == 0x47 &&
+                      cabecera[4] == 0x0D &&
+                      cabecera[5] == 0x0A &&
+                      cabecera[6] == 0x1A &&
+                      cabecera[7] == 0x0A,
+
+            _ => false
+        };
     }
 }
