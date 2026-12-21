@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:componentes="clr-namespace:ExpedienT.Mobile.Views.Componentes"
+    x:Class="ExpedienT.Mobile.Views.Perfil.PerfilPage"
+    Title="Mi perfil"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource FondoPrincipal}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+
+            <VerticalStackLayout
+                x:Name="Contenedor"
+                Padding="16,18"
+                Spacing="18"
+                SizeChanged="OnContenedorSizeChanged">
+
+                <!-- Encabezado -->
+                <Grid
+                    ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="12">
+
+                    <Button
+                        x:Name="BtnVolver"
+                        Grid.Column="0"
+                        Text="‹"
+                        FontSize="28"
+                        WidthRequest="42"
+                        HeightRequest="42"
+                        Padding="0"
+                        BackgroundColor="{StaticResource Blanco}"
+                        TextColor="{StaticResource AzulOscuro}"
+                        CornerRadius="14"
+                        Clicked="OnVolverClicked"
+                        VerticalOptions="Center" />
+
+                    <VerticalStackLayout
+                        Grid.Column="1"
+                        Spacing="3"
+                        VerticalOptions="Center">
+
+                        <Label
+                            Text="Mi perfil"
+                            FontFamily="AppFontSemibold"
+                            FontSize="23"
+                            TextColor="{StaticResource AzulOscuro}" />
+
+                        <Label
+                            Text="Información de mi cuenta"
+                            FontSize="12"
+                            TextColor="{StaticResource TextoSecundario}" />
+
+                    </VerticalStackLayout>
+
+                    <Button
+                        x:Name="BtnActualizar"
+                        Grid.Column="2"
+                        Text="Actualizar"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        Padding="14,8"
+                        HeightRequest="40"
+                        CornerRadius="10"
+                        BackgroundColor="{StaticResource AzulClaro}"
+                        TextColor="{StaticResource AzulOscuro}"
+                        Clicked="OnActualizarClicked"
+                        VerticalOptions="Center" />
+
+                </Grid>
+
+                <!-- Presentación del perfil -->
+                <Border
+                    BackgroundColor="{StaticResource AzulOscuro}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="22,25">
+
+                    <VerticalStackLayout
+                        Spacing="12"
+                        HorizontalOptions="Center">
+
+                        <!-- Iniciales -->
+                        <Border
+                            WidthRequest="85"
+                            HeightRequest="85"
+                            BackgroundColor="{StaticResource Azul}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 43"
+                            HorizontalOptions="Center">
+
+                            <Label
+                                x:Name="LblIniciales"
+                                Text="--"
+                                FontSize="30"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource Blanco}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+
+                        </Border>
+
+                        <!-- Nombre -->
+                        <Label
+                            x:Name="LblNombrePrincipal"
+                            Text="Usuario"
+                            FontFamily="AppFontSemibold"
+                            FontSize="23"
+                            TextColor="{StaticResource Blanco}"
+                            HorizontalTextAlignment="Center" />
+
+                        <!-- Rol -->
+                        <Border
+                            BackgroundColor="{StaticResource Azul}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="18,7"
+                            HorizontalOptions="Center">
+
+                            <Label
+                                x:Name="LblRolPrincipal"
+                                Text="Cargando..."
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource Blanco}"
+                                HorizontalTextAlignment="Center" />
+
+                        </Border>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Indicador de carga -->
+                <ActivityIndicator
+                    x:Name="IndicadorCarga"
+                    IsRunning="False"
+                    IsVisible="False"
+                    Color="{StaticResource Azul}"
+                    WidthRequest="30"
+                    HeightRequest="30"
+                    HorizontalOptions="Center" />
+
+                <!-- Mensaje de error -->
+                <Label
+                    x:Name="LblError"
+                    IsVisible="False"
+                    FontSize="13"
+                    TextColor="{StaticResource Error}"
+                    HorizontalTextAlignment="Center" />
+
+                <!-- Información personal -->
+                <Border
+                    BackgroundColor="{StaticResource Blanco}"
+                    Stroke="{StaticResource Borde}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="20">
+
+                    <VerticalStackLayout Spacing="15">
+
+                        <Label
+                            Text="Información personal"
+                            FontFamily="AppFontSemibold"
+                            FontSize="18"
+                            TextColor="{StaticResource AzulOscuro}" />
+
+                        <BoxView
+                            HeightRequest="1"
+                            BackgroundColor="{StaticResource Separador}" />
+
+                        <!-- Nombre completo -->
+                        <VerticalStackLayout Spacing="5">
+
+                            <Label
+                                Text="Nombre completo"
+                                FontSize="12"
+                                TextColor="{StaticResource TextoSecundario}" />
+
+                            <Label
+                                x:Name="LblNombre"
+                                Text="—"
+                                FontSize="15"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextoPrincipal}" />
+
+                        </VerticalStackLayout>
+
+                        <BoxView
+                            HeightRequest="1"
+                            BackgroundColor="{StaticResource Separador}" />
+
+                        <!-- Correo electrónico -->
+                        <VerticalStackLayout Spacing="5">
+
+                            <Label
+                                Text="Correo electrónico"
+                                FontSize="12"
+                                TextColor="{StaticResource TextoSecundario}" />
+
+                            <Label
+                                x:Name="LblCorreo"
+                                Text="—"
+                                FontSize="15"
+                                LineBreakMode="CharacterWrap"
+                                TextColor="{StaticResource TextoPrincipal}" />
+
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Información institucional -->
+                <Border
+                    BackgroundColor="{StaticResource Blanco}"
+                    Stroke="{StaticResource Borde}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="20">
+
+                    <VerticalStackLayout Spacing="15">
+
+                        <Label
+                            Text="Información institucional"
+                            FontFamily="AppFontSemibold"
+                            FontSize="18"
+                            TextColor="{StaticResource AzulOscuro}" />
+
+                        <BoxView
+                            HeightRequest="1"
+                            BackgroundColor="{StaticResource Separador}" />
+
+                        <!-- Institución -->
+                        <VerticalStackLayout Spacing="5">
+
+                            <Label
+                                Text="Institución"
+                                FontSize="12"
+                                TextColor="{StaticResource TextoSecundario}" />
+
+                            <Label
+                                x:Name="LblInstitucion"
+                                Text="—"
+                                FontSize="15"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextoPrincipal}" />
+
+                        </VerticalStackLayout>
+
+                        <BoxView
+                            HeightRequest="1"
+                            BackgroundColor="{StaticResource Separador}" />
+
+                        <!-- Rol del usuario -->
+                        <VerticalStackLayout Spacing="5">
+
+                            <Label
+                                Text="Rol del usuario"
+                                FontSize="12"
+                                TextColor="{StaticResource TextoSecundario}" />
+
+                            <Label
+                                x:Name="LblRol"
+                                Text="—"
+                                FontSize="15"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource AzulOscuro}" />
+
+                        </VerticalStackLayout>
+
+                        <BoxView
+                            HeightRequest="1"
+                            BackgroundColor="{StaticResource Separador}" />
+
+                        <!-- Estado de la cuenta -->
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="12">
+
+                            <Label
+                                Grid.Column="0"
+                                Text="Estado de la cuenta"
+                                FontSize="14"
+                                TextColor="{StaticResource TextoPrincipal}"
+                                VerticalOptions="Center" />
+
+                            <Border
+                                x:Name="BorderEstado"
+                                Grid.Column="1"
+                                BackgroundColor="{StaticResource AzulClaro}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="14,7">
+
+                                <Label
+                                    x:Name="LblEstado"
+                                    Text="—"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    TextColor="{StaticResource AzulOscuro}" />
+
+                            </Border>
+
+                        </Grid>
+
+                        <BoxView
+                            HeightRequest="1"
+                            BackgroundColor="{StaticResource Separador}" />
+
+                        <!-- Fecha de registro -->
+                        <VerticalStackLayout Spacing="5">
+
+                            <Label
+                                Text="Fecha de registro"
+                                FontSize="12"
+                                TextColor="{StaticResource TextoSecundario}" />
+
+                            <Label
+                                x:Name="LblFechaRegistro"
+                                Text="—"
+                                FontSize="15"
+                                TextColor="{StaticResource TextoPrincipal}" />
+
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Cerrar sesión -->
+                <Button
+                    x:Name="BtnCerrarSesion"
+                    Text="Cerrar sesión"
+                    FontSize="15"
+                    FontAttributes="Bold"
+                    HeightRequest="50"
+                    CornerRadius="13"
+                    BackgroundColor="#FDECEC"
+                    TextColor="#B91C1C"
+                    Clicked="OnCerrarSesionClicked"
+                    Margin="0,0,0,12" />
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <!-- Menú inferior -->
+        <componentes:MenuInferior
+            Grid.Row="1"
+            PaginaActiva="Perfil" />
+
+    </Grid>
+
+</ContentPage>

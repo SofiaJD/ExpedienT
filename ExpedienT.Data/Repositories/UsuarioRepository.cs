@@ -10,14 +10,17 @@ public class UsuarioRepository : IUsuarioRepository
 {
     private readonly IDbConnectionFactory _connectionFactory;
 
-    public UsuarioRepository(IDbConnectionFactory connectionFactory)
+    public UsuarioRepository(
+        IDbConnectionFactory connectionFactory)
     {
         _connectionFactory = connectionFactory;
     }
 
+    // Obtener todos los usuarios
     public async Task<IEnumerable<Usuario>> ObtenerUsuariosAsync()
     {
-        using var connection = _connectionFactory.CreateConnection();
+        using var connection =
+            _connectionFactory.CreateConnection();
 
         return await connection.QueryAsync<Usuario>(
             "dbo.sp_ObtenerUsuarios",
@@ -25,9 +28,12 @@ public class UsuarioRepository : IUsuarioRepository
         );
     }
 
-    public async Task<Usuario?> ObtenerUsuarioPorIdAsync(int idUsuario)
+    // Obtener usuario por identificador
+    public async Task<Usuario?> ObtenerUsuarioPorIdAsync(
+        int idUsuario)
     {
-        using var connection = _connectionFactory.CreateConnection();
+        using var connection =
+            _connectionFactory.CreateConnection();
 
         return await connection.QueryFirstOrDefaultAsync<Usuario>(
             "dbo.sp_ObtenerUsuarioPorId",
@@ -36,9 +42,12 @@ public class UsuarioRepository : IUsuarioRepository
         );
     }
 
-    public async Task<Usuario?> ObtenerUsuarioPorCorreoAsync(string correo)
+    // Obtener usuario por correo electrónico
+    public async Task<Usuario?> ObtenerUsuarioPorCorreoAsync(
+        string correo)
     {
-        using var connection = _connectionFactory.CreateConnection();
+        using var connection =
+            _connectionFactory.CreateConnection();
 
         return await connection.QueryFirstOrDefaultAsync<Usuario>(
             "dbo.sp_ObtenerUsuarioPorCorreo",
@@ -47,9 +56,12 @@ public class UsuarioRepository : IUsuarioRepository
         );
     }
 
-    public async Task<int> CrearUsuarioAsync(Usuario usuario)
+    // Crear un nuevo usuario
+    public async Task<int> CrearUsuarioAsync(
+        Usuario usuario)
     {
-        using var connection = _connectionFactory.CreateConnection();
+        using var connection =
+            _connectionFactory.CreateConnection();
 
         return await connection.QuerySingleAsync<int>(
             "dbo.sp_CrearUsuario",
@@ -65,9 +77,12 @@ public class UsuarioRepository : IUsuarioRepository
         );
     }
 
-    public async Task<bool> ActualizarUsuarioAsync(Usuario usuario)
+    // Actualizar información del usuario
+    public async Task<bool> ActualizarUsuarioAsync(
+        Usuario usuario)
     {
-        using var connection = _connectionFactory.CreateConnection();
+        using var connection =
+            _connectionFactory.CreateConnection();
 
         return await connection.QuerySingleAsync<bool>(
             "dbo.sp_ActualizarUsuario",
@@ -81,6 +96,44 @@ public class UsuarioRepository : IUsuarioRepository
                 usuario.Estado
             },
             commandType: CommandType.StoredProcedure
+        );
+    }
+
+    // Actualizar contraseña del usuario
+    public async Task<bool> ActualizarContrasenaAsync(
+        int idUsuario,
+        string nuevaContrasenaHash)
+    {
+        if (idUsuario <= 0 ||
+            string.IsNullOrWhiteSpace(nuevaContrasenaHash))
+        {
+            return false;
+        }
+
+        using var connection =
+            _connectionFactory.CreateConnection();
+
+        const string sql = @"
+            UPDATE dbo.Usuarios
+            SET ContrasenaHash = @ContrasenaHash
+            WHERE IdUsuario = @IdUsuario
+              AND Estado = 1;
+
+            SELECT CONVERT(BIT,
+                CASE
+                    WHEN @@ROWCOUNT = 1 THEN 1
+                    ELSE 0
+                END);
+        ";
+
+        return await connection.QuerySingleAsync<bool>(
+            sql,
+            new
+            {
+                IdUsuario = idUsuario,
+                ContrasenaHash = nuevaContrasenaHash
+            },
+            commandType: CommandType.Text
         );
     }
 }

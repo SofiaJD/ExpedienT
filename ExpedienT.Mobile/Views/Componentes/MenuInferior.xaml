@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+
 <ContentView
     x:Class="ExpedienT.Mobile.Views.Componentes.MenuInferior"
     x:Name="Root"
@@ -11,11 +12,17 @@
         Padding="5,9"
         ColumnSpacing="0">
 
-        <!-- Inicio -->
+        <!-- INICIO -->
         <VerticalStackLayout
             x:Name="OpcionInicio"
             Grid.Column="0"
+            BackgroundColor="Transparent"
             Spacing="3">
+
+            <VerticalStackLayout.GestureRecognizers>
+                <TapGestureRecognizer
+                    Tapped="OnInicioClicked" />
+            </VerticalStackLayout.GestureRecognizers>
 
             <Path
                 x:Name="IconoInicio"
@@ -36,16 +43,19 @@
                 TextColor="{StaticResource TextoSecundario}"
                 HorizontalOptions="Center" />
 
-            <VerticalStackLayout.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnInicioClicked" />
-            </VerticalStackLayout.GestureRecognizers>
         </VerticalStackLayout>
 
-        <!-- Expedientes -->
+        <!-- EXPEDIENTES -->
         <VerticalStackLayout
             x:Name="OpcionExpedientes"
             Grid.Column="1"
+            BackgroundColor="Transparent"
             Spacing="3">
+
+            <VerticalStackLayout.GestureRecognizers>
+                <TapGestureRecognizer
+                    Tapped="OnExpedientesClicked" />
+            </VerticalStackLayout.GestureRecognizers>
 
             <Path
                 x:Name="IconoExpedientes"
@@ -66,17 +76,22 @@
                 TextColor="{StaticResource TextoSecundario}"
                 HorizontalOptions="Center" />
 
-            <VerticalStackLayout.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnExpedientesClicked" />
-            </VerticalStackLayout.GestureRecognizers>
         </VerticalStackLayout>
 
-        <!-- Documentos -->
+        <!-- DOCUMENTOS -->
         <VerticalStackLayout
+            x:Name="OpcionDocumentos"
             Grid.Column="2"
+            BackgroundColor="Transparent"
             Spacing="3">
 
+            <VerticalStackLayout.GestureRecognizers>
+                <TapGestureRecognizer
+                    Tapped="OnDocumentosClicked" />
+            </VerticalStackLayout.GestureRecognizers>
+
             <Path
+                x:Name="IconoDocumentos"
                 Data="M6,3 H15 L19,7 V21 H6 Z M15,3 V7 H19 M9,12 H16 M9,16 H16"
                 Stroke="{StaticResource TextoSecundario}"
                 StrokeThickness="1.8"
@@ -88,57 +103,80 @@
                 HorizontalOptions="Center" />
 
             <Label
+                x:Name="TextoDocumentos"
                 Text="Documentos"
                 FontSize="9"
                 TextColor="{StaticResource TextoSecundario}"
                 HorizontalOptions="Center" />
+
         </VerticalStackLayout>
 
-        <!-- Avisos -->
+        <!-- AVISOS -->
         <VerticalStackLayout
+            x:Name="OpcionAvisos"
             Grid.Column="3"
+            BackgroundColor="Transparent"
             Spacing="3">
 
+            <VerticalStackLayout.GestureRecognizers>
+                <TapGestureRecognizer
+                    Tapped="OnAvisosClicked" />
+            </VerticalStackLayout.GestureRecognizers>
+
             <Path
+                x:Name="IconoAvisos"
                 Data="M12,3 C8.7,3 7,5.5 7,9 V13 L5,16 H19 L17,13 V9 C17,5.5 15.3,3 12,3 M10,19 C10.5,21 13.5,21 14,19"
                 Stroke="{StaticResource TextoSecundario}"
                 StrokeThickness="1.8"
-                StrokeLineCap="Round"
                 StrokeLineJoin="Round"
+                StrokeLineCap="Round"
                 Fill="Transparent"
                 WidthRequest="23"
                 HeightRequest="23"
                 HorizontalOptions="Center" />
 
             <Label
+                x:Name="TextoAvisos"
                 Text="Avisos"
                 FontSize="9"
                 TextColor="{StaticResource TextoSecundario}"
                 HorizontalOptions="Center" />
+
         </VerticalStackLayout>
 
-        <!-- Perfil -->
+        <!-- PERFIL -->
         <VerticalStackLayout
+            x:Name="OpcionPerfil"
             Grid.Column="4"
+            BackgroundColor="Transparent"
             Spacing="3">
 
+            <VerticalStackLayout.GestureRecognizers>
+                <TapGestureRecognizer
+                    Tapped="OnPerfilClicked" />
+            </VerticalStackLayout.GestureRecognizers>
+
             <Path
+                x:Name="IconoPerfil"
                 Data="M12,12 A4,4 0 1 0 12,4 A4,4 0 0 0 12,12 M4,21 C4,16.5 7,14 12,14 C17,14 20,16.5 20,21"
                 Stroke="{StaticResource TextoSecundario}"
                 StrokeThickness="1.8"
-                StrokeLineCap="Round"
                 StrokeLineJoin="Round"
+                StrokeLineCap="Round"
                 Fill="Transparent"
                 WidthRequest="23"
                 HeightRequest="23"
                 HorizontalOptions="Center" />
 
             <Label
+                x:Name="TextoPerfil"
                 Text="Perfil"
                 FontSize="9"
                 TextColor="{StaticResource TextoSecundario}"
                 HorizontalOptions="Center" />
+
         </VerticalStackLayout>
 
     </Grid>
+
 </ContentView>

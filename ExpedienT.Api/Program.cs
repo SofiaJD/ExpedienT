@@ -1,4 +1,3 @@
-
 using ExpedienT.Api.Configuration;
 using ExpedienT.Api.Services;
 using ExpedienT.Data.Connection;
@@ -34,11 +33,14 @@ builder.Services.Configure<JwtSettings>(
 // Servicios
 builder.Services.AddControllers();
 
+// Configuración de la conexión a la base de datos
 builder.Services.AddScoped<IDbConnectionFactory>(sp =>
 {
-    var configuration = sp.GetRequiredService<IConfiguration>();
+    var configuration =
+        sp.GetRequiredService<IConfiguration>();
 
-    var connectionString = configuration.GetConnectionString("DefaultConnection")
+    var connectionString =
+        configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException(
             "No se encontró la cadena de conexión 'DefaultConnection'.");
 
@@ -55,39 +57,43 @@ builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<IInstitucionRepository, InstitucionRepository>();
 builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
 
+// Servicios de almacenamiento
 builder.Services.AddScoped<IArchivoStorageService, ArchivoStorageService>();
+
+// Servicios de aplicación
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<CategoriaService>();
 builder.Services.AddScoped<InstitucionService>();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<NotificacionService>();
 
-// Servicios de aplicación
+// Servicio de autenticación
 builder.Services.AddScoped<TokenService>();
 
 // Autenticación JWT
-
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
 
-            ValidIssuer = jwtSettings.Issuer,
-            ValidAudience = jwtSettings.Audience,
+                ValidIssuer = jwtSettings.Issuer,
+                ValidAudience = jwtSettings.Audience,
 
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtSettings.SecretKey)
-            ),
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(
+                        jwtSettings.SecretKey)
+                ),
 
-            NameClaimType = ClaimTypes.Name,
-            RoleClaimType = ClaimTypes.Role
-        };
+                NameClaimType = ClaimTypes.Name,
+                RoleClaimType = ClaimTypes.Role
+            };
 
         options.Events = new JwtBearerEvents
         {
@@ -134,47 +140,62 @@ builder.Services
                 );
 
                 return Task.CompletedTask;
-            },
+            }
         };
     });
 
+// Autorización
 builder.Services.AddAuthorization();
 
-// OpenAPI
+// Configuración OpenAPI
 builder.Services.AddOpenApi(options =>
 {
-    options.AddDocumentTransformer((document, context, cancellationToken) =>
-    {
-        document.Components ??= new Microsoft.OpenApi.OpenApiComponents();
-
-        document.Components.SecuritySchemes ??=
-            new Dictionary<string, Microsoft.OpenApi.IOpenApiSecurityScheme>();
-
-        document.Components.SecuritySchemes["Bearer"] =
-            new Microsoft.OpenApi.OpenApiSecurityScheme
-            {
-                Type = Microsoft.OpenApi.SecuritySchemeType.Http,
-                Scheme = "bearer",
-                BearerFormat = "JWT",
-                Description = "Introduce el token JWT obtenido al iniciar sesión."
-            };
-
-        foreach (var operation in document.Paths.Values
-            .SelectMany(path => path.Operations))
+    options.AddDocumentTransformer(
+        (document, context, cancellationToken) =>
         {
-            operation.Value.Security ??= [];
+            document.Components ??=
+                new Microsoft.OpenApi.OpenApiComponents();
 
-            operation.Value.Security.Add(
-                new Microsoft.OpenApi.OpenApiSecurityRequirement
+            document.Components.SecuritySchemes ??=
+                new Dictionary<string,
+                    Microsoft.OpenApi.IOpenApiSecurityScheme>();
+
+            document.Components.SecuritySchemes["Bearer"] =
+                new Microsoft.OpenApi.OpenApiSecurityScheme
                 {
-                    [new Microsoft.OpenApi.OpenApiSecuritySchemeReference(
-                        "Bearer", document)] = []
-                }
-            );
-        }
+                    Type =
+                        Microsoft.OpenApi.SecuritySchemeType.Http,
 
-        return Task.CompletedTask;
-    });
+                    Scheme = "bearer",
+
+                    BearerFormat = "JWT",
+
+                    Description =
+                        "Introduce el token JWT obtenido al iniciar sesión."
+                };
+
+            // Validación para evitar referencias nulas
+            foreach (var path in document.Paths.Values)
+            {
+                if (path.Operations is not { } operaciones)
+                    continue;
+
+                foreach (var operacion in operaciones.Values)
+                {
+                    operacion.Security ??= [];
+
+                    operacion.Security.Add(
+                        new Microsoft.OpenApi.OpenApiSecurityRequirement
+                        {
+                            [new Microsoft.OpenApi.OpenApiSecuritySchemeReference(
+                                "Bearer", document)] = []
+                        }
+                    );
+                }
+            }
+
+            return Task.CompletedTask;
+        });
 });
 
 var app = builder.Build();
@@ -193,14 +214,18 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// Redirección HTTPS
 if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
 
+// Autenticación y autorización
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Controladores
 app.MapControllers();
 
+// Ejecutar aplicación
 app.Run();

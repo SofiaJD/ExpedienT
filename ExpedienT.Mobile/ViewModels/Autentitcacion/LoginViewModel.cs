@@ -16,13 +16,17 @@ public class LoginViewModel : INotifyPropertyChanged
     private bool _recordarSesion;
     private bool _mostrarContrasena;
     private bool _isBusy;
-    public string TextoMostrarContrasena => MostrarContrasena ? "Ocultar" : "Mostrar";
+
+    public string TextoMostrarContrasena =>
+        MostrarContrasena ? "Ocultar" : "Mostrar";
+
     public bool PuedeIniciarSesion => !IsBusy;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public event Action<LoginResponseDto>? LoginExitoso;
 
+    // Correo electrónico
     public string Correo
     {
         get => _correo;
@@ -33,6 +37,7 @@ public class LoginViewModel : INotifyPropertyChanged
         }
     }
 
+    // Contraseña
     public string Contrasena
     {
         get => _contrasena;
@@ -43,6 +48,7 @@ public class LoginViewModel : INotifyPropertyChanged
         }
     }
 
+    // Mensajes de error
     public string MensajeError
     {
         get => _mensajeError;
@@ -54,8 +60,10 @@ public class LoginViewModel : INotifyPropertyChanged
         }
     }
 
-    public bool HayError => !string.IsNullOrWhiteSpace(MensajeError);
+    public bool HayError =>
+        !string.IsNullOrWhiteSpace(MensajeError);
 
+    // Recordar sesión
     public bool RecordarSesion
     {
         get => _recordarSesion;
@@ -66,6 +74,7 @@ public class LoginViewModel : INotifyPropertyChanged
         }
     }
 
+    // Mostrar u ocultar contraseña
     public bool MostrarContrasena
     {
         get => _mostrarContrasena;
@@ -80,6 +89,7 @@ public class LoginViewModel : INotifyPropertyChanged
 
     public bool OcultarContrasena => !MostrarContrasena;
 
+    // Control del estado de carga
     public bool IsBusy
     {
         get => _isBusy;
@@ -87,7 +97,9 @@ public class LoginViewModel : INotifyPropertyChanged
         {
             _isBusy = value;
             OnPropertyChanged();
+
             ((Command)IniciarSesionCommand).ChangeCanExecute();
+
             OnPropertyChanged(nameof(PuedeIniciarSesion));
         }
     }
@@ -96,6 +108,7 @@ public class LoginViewModel : INotifyPropertyChanged
 
     public ICommand MostrarContrasenaCommand { get; }
 
+    // Constructor
     public LoginViewModel(AuthService authService)
     {
         _authService = authService;
@@ -108,10 +121,15 @@ public class LoginViewModel : INotifyPropertyChanged
             () => MostrarContrasena = !MostrarContrasena);
     }
 
+    // Proceso de inicio de sesión
     private async Task IniciarSesionAsync()
     {
+        if (IsBusy)
+            return;
+
         MensajeError = string.Empty;
 
+        // Validar correo electrónico
         if (string.IsNullOrWhiteSpace(Correo))
         {
             MensajeError = "Ingrese su correo electrónico.";
@@ -124,6 +142,7 @@ public class LoginViewModel : INotifyPropertyChanged
             return;
         }
 
+        // Validar contraseña
         if (string.IsNullOrWhiteSpace(Contrasena))
         {
             MensajeError = "Ingrese su contraseña.";
@@ -134,8 +153,19 @@ public class LoginViewModel : INotifyPropertyChanged
         {
             IsBusy = true;
 
-            var respuesta = await _authService.IniciarSesionAsync(Correo, Contrasena);
+            // Autenticar al usuario y enviar
+            // el estado de la opción Recordar sesión.
+            var respuesta =
+                await _authService.IniciarSesionAsync(
+                    Correo,
+                    Contrasena,
+                    RecordarSesion);
 
+            // Limpiar la contraseña después de autenticar.
+            Contrasena = string.Empty;
+            MostrarContrasena = false;
+
+            // Notificar el inicio de sesión exitoso.
             LoginExitoso?.Invoke(respuesta);
         }
         catch (HttpRequestException ex)
@@ -144,11 +174,13 @@ public class LoginViewModel : INotifyPropertyChanged
         }
         catch (TaskCanceledException)
         {
-            MensajeError = "No se pudo conectar con el servidor.";
+            MensajeError =
+                "No se pudo conectar con el servidor.";
         }
         catch (Exception)
         {
-            MensajeError = "Ocurrió un error al intentar iniciar sesión.";
+            MensajeError =
+                "Ocurrió un error al intentar iniciar sesión.";
         }
         finally
         {
@@ -156,11 +188,14 @@ public class LoginViewModel : INotifyPropertyChanged
         }
     }
 
+    // Validar formato del correo electrónico
     private static bool EsCorreoValido(string correo)
     {
         try
         {
-            var direccion = new System.Net.Mail.MailAddress(correo);
+            var direccion =
+                new System.Net.Mail.MailAddress(correo);
+
             return direccion.Address == correo.Trim();
         }
         catch
@@ -169,9 +204,12 @@ public class LoginViewModel : INotifyPropertyChanged
         }
     }
 
+    // Notificar cambios en las propiedades
     private void OnPropertyChanged(
         [CallerMemberName] string? nombre = null)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nombre));
+        PropertyChanged?.Invoke(
+            this,
+            new PropertyChangedEventArgs(nombre));
     }
 }

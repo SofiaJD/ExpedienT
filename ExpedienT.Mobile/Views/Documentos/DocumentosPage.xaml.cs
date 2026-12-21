@@ -8,6 +8,7 @@ public partial class DocumentosPage : ContentPage, IQueryAttributable
     private readonly DocumentosViewModel _viewModel;
     private int _idExpediente;
     private bool _cargando;
+    private bool _abrirFormularioAlEntrar;
     private FileResult? _archivoSeleccionado;
 
     public DocumentosPage(DocumentosViewModel viewModel)
@@ -18,6 +19,7 @@ public partial class DocumentosPage : ContentPage, IQueryAttributable
         BindingContext = _viewModel;
     }
 
+    // Recibir los parámetros de navegación
     public void ApplyQueryAttributes(
         IDictionary<string, object> query)
     {
@@ -26,6 +28,12 @@ public partial class DocumentosPage : ContentPage, IQueryAttributable
         {
             _idExpediente = id;
         }
+
+        // Identificar si se debe abrir el formulario automáticamente
+        _abrirFormularioAlEntrar =
+            query.TryGetValue("AbrirFormulario", out var abrir) &&
+            bool.TryParse(abrir?.ToString(), out var resultado) &&
+            resultado;
     }
 
     protected override async void OnAppearing()
@@ -38,7 +46,20 @@ public partial class DocumentosPage : ContentPage, IQueryAttributable
         try
         {
             _cargando = true;
+
             await _viewModel.CargarAsync(_idExpediente);
+
+            // Abrir el formulario desde el acceso rápido Cargar
+            if (_abrirFormularioAlEntrar)
+            {
+                _abrirFormularioAlEntrar = false;
+
+                if (!_viewModel.HayError)
+                {
+                    _archivoSeleccionado = null;
+                    _viewModel.AbrirFormulario();
+                }
+            }
         }
         finally
         {

@@ -50,9 +50,11 @@
                             Text="Documentos adjuntos al expediente"
                             FontSize="12"
                             TextColor="{StaticResource TextoSecundario}" />
+
                     </VerticalStackLayout>
 
                     <Button
+                        x:Name="BtnAgregarDocumento"
                         Grid.Column="2"
                         Text="+"
                         FontSize="28"
@@ -65,6 +67,7 @@
                         TextColor="{StaticResource Blanco}"
                         Clicked="OnAgregarDocumentoClicked"
                         VerticalOptions="Center" />
+
                 </Grid>
 
                 <!-- Información del expediente -->
@@ -372,6 +375,7 @@
                     Spacing="12">
 
                     <BindableLayout.ItemTemplate>
+
                         <DataTemplate x:DataType="vm:DocumentoItemViewModel">
 
                             <Border
@@ -522,6 +526,7 @@
                             </Border>
 
                         </DataTemplate>
+
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 

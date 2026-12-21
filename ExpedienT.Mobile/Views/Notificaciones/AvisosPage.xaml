@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:modelos="clr-namespace:ExpedienT.Mobile.Models.Notificaciones"
+    xmlns:componentes="clr-namespace:ExpedienT.Mobile.Views.Componentes"
+    x:Class="ExpedienT.Mobile.Views.Notificaciones.AvisosPage"
+    Title="Avisos"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource FondoPrincipal}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <Grid
+            x:Name="Contenedor"
+            Grid.Row="0"
+            RowDefinitions="Auto,Auto,Auto,Auto,*"
+            Padding="16,18"
+            SizeChanged="OnContenedorSizeChanged">
+
+            <!-- Encabezado -->
+            <Grid
+                Grid.Row="0"
+                ColumnDefinitions="Auto,*,Auto"
+                ColumnSpacing="12"
+                Margin="0,0,0,18">
+
+                <Button
+                    x:Name="BtnVolver"
+                    Grid.Column="0"
+                    Text="‹"
+                    FontSize="28"
+                    WidthRequest="42"
+                    HeightRequest="42"
+                    Padding="0"
+                    BackgroundColor="{StaticResource Blanco}"
+                    TextColor="{StaticResource AzulOscuro}"
+                    CornerRadius="14"
+                    Clicked="OnVolverClicked"
+                    VerticalOptions="Center" />
+
+                <VerticalStackLayout
+                    Grid.Column="1"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <Label
+                        Text="Avisos"
+                        FontFamily="AppFontSemibold"
+                        FontSize="23"
+                        TextColor="{StaticResource AzulOscuro}" />
+
+                    <Label
+                        Text="Centro de notificaciones"
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}" />
+
+                </VerticalStackLayout>
+
+                <Button
+                    x:Name="BtnActualizar"
+                    Grid.Column="2"
+                    Text="Actualizar"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    Padding="14,8"
+                    HeightRequest="40"
+                    CornerRadius="10"
+                    BackgroundColor="{StaticResource AzulClaro}"
+                    TextColor="{StaticResource AzulOscuro}"
+                    Clicked="OnActualizarClicked"
+                    VerticalOptions="Center" />
+
+            </Grid>
+
+            <!-- Resumen de notificaciones -->
+            <Border
+                Grid.Row="1"
+                BackgroundColor="{StaticResource AzulOscuro}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 16"
+                Padding="20,16"
+                Margin="0,0,0,18">
+
+                <Grid
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="15">
+
+                    <VerticalStackLayout
+                        Grid.Column="0"
+                        Spacing="5"
+                        VerticalOptions="Center">
+
+                        <Label
+                            Text="Avisos pendientes"
+                            FontFamily="AppFontSemibold"
+                            FontSize="16"
+                            TextColor="{StaticResource Blanco}" />
+
+                        <Label
+                            x:Name="LblResumenAvisos"
+                            Text="Notificaciones sin leer"
+                            FontSize="12"
+                            TextColor="#D7E7F8" />
+
+                    </VerticalStackLayout>
+
+                    <Border
+                        Grid.Column="1"
+                        WidthRequest="54"
+                        HeightRequest="54"
+                        BackgroundColor="{StaticResource Azul}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 15"
+                        VerticalOptions="Center">
+
+                        <Label
+                            x:Name="LblTotalPendientes"
+                            Text="0"
+                            FontSize="26"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource Blanco}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+
+                    </Border>
+
+                </Grid>
+
+            </Border>
+
+            <!-- Título del listado -->
+            <Grid
+                Grid.Row="2"
+                ColumnDefinitions="*,Auto"
+                Margin="0,0,0,14">
+
+                <Label
+                    Grid.Column="0"
+                    Text="Notificaciones"
+                    FontFamily="AppFontSemibold"
+                    FontSize="18"
+                    TextColor="{StaticResource AzulOscuro}"
+                    VerticalOptions="Center" />
+
+                <ActivityIndicator
+                    x:Name="IndicadorCarga"
+                    Grid.Column="1"
+                    IsRunning="False"
+                    IsVisible="False"
+                    Color="{StaticResource Azul}"
+                    WidthRequest="28"
+                    HeightRequest="28"
+                    VerticalOptions="Center" />
+
+            </Grid>
+
+            <!-- Mensajes de error -->
+            <Label
+                x:Name="LblError"
+                Grid.Row="3"
+                IsVisible="False"
+                FontSize="13"
+                Margin="0,0,0,12"
+                TextColor="{StaticResource Error}"
+                HorizontalTextAlignment="Center" />
+
+            <!-- Listado de notificaciones -->
+            <CollectionView
+                x:Name="ListaAvisos"
+                Grid.Row="4"
+                SelectionMode="None"
+                IsVisible="False">
+
+                <CollectionView.ItemsLayout>
+
+                    <LinearItemsLayout
+                        Orientation="Vertical"
+                        ItemSpacing="12" />
+
+                </CollectionView.ItemsLayout>
+
+                <!-- Sin notificaciones -->
+                <CollectionView.EmptyView>
+
+                    <Border
+                        BackgroundColor="{StaticResource Blanco}"
+                        Stroke="{StaticResource Borde}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="25"
+                        VerticalOptions="Start">
+
+                        <VerticalStackLayout
+                            Spacing="12"
+                            HorizontalOptions="Center">
+
+                            <Path
+                                Data="M12,3 C8.7,3 7,5.5 7,9 V13 L5,16 H19 L17,13 V9 C17,5.5 15.3,3 12,3 M10,19 C10.5,21 13.5,21 14,19"
+                                Stroke="{StaticResource Azul}"
+                                StrokeThickness="1.8"
+                                StrokeLineJoin="Round"
+                                StrokeLineCap="Round"
+                                Fill="Transparent"
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                Aspect="Uniform"
+                                HorizontalOptions="Center" />
+
+                            <Label
+                                Text="No tienes notificaciones"
+                                FontSize="17"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource AzulOscuro}"
+                                HorizontalTextAlignment="Center" />
+
+                            <Label
+                                Text="Aquí aparecerán los avisos relacionados con tu cuenta."
+                                FontSize="13"
+                                TextColor="{StaticResource TextoSecundario}"
+                                HorizontalTextAlignment="Center" />
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                </CollectionView.EmptyView>
+
+                <!-- Diseño de cada notificación -->
+                <CollectionView.ItemTemplate>
+
+                    <DataTemplate
+                        x:DataType="modelos:NotificacionDto">
+
+                        <Border
+                            BackgroundColor="{StaticResource Blanco}"
+                            Stroke="{StaticResource Borde}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="16">
+
+                            <VerticalStackLayout Spacing="14">
+
+                                <!-- Encabezado del aviso -->
+                                <Grid
+                                    ColumnDefinitions="Auto,*,Auto"
+                                    ColumnSpacing="12">
+
+                                    <!-- Icono de campana -->
+                                    <Border
+                                        Grid.Column="0"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        BackgroundColor="{StaticResource AzulClaro}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 12"
+                                        VerticalOptions="Center">
+
+                                        <Path
+                                            Data="M12,3 C8.7,3 7,5.5 7,9 V13 L5,16 H19 L17,13 V9 C17,5.5 15.3,3 12,3 M10,19 C10.5,21 13.5,21 14,19"
+                                            Stroke="{StaticResource Azul}"
+                                            StrokeThickness="1.8"
+                                            StrokeLineJoin="Round"
+                                            StrokeLineCap="Round"
+                                            Fill="Transparent"
+                                            WidthRequest="23"
+                                            HeightRequest="23"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+
+                                    </Border>
+
+                                    <!-- Fecha y hora -->
+                                    <VerticalStackLayout
+                                        Grid.Column="1"
+                                        Spacing="4"
+                                        VerticalOptions="Center">
+
+                                        <Label
+                                            Text="Notificación"
+                                            FontFamily="AppFontSemibold"
+                                            FontSize="15"
+                                            TextColor="{StaticResource AzulOscuro}" />
+
+                                        <Label
+                                            Text="{Binding FechaTexto}"
+                                            FontSize="11"
+                                            TextColor="{StaticResource TextoSecundario}" />
+
+                                    </VerticalStackLayout>
+
+                                    <!-- Estado de lectura -->
+                                    <Border
+                                        Grid.Column="2"
+                                        BackgroundColor="#E0EFFF"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="10,6"
+                                        VerticalOptions="Center">
+
+                                        <Border.Triggers>
+
+                                            <DataTrigger
+                                                TargetType="Border"
+                                                Binding="{Binding EsLeida}"
+                                                Value="True">
+
+                                                <Setter
+                                                    Property="BackgroundColor"
+                                                    Value="#DCFCE7" />
+
+                                            </DataTrigger>
+
+                                        </Border.Triggers>
+
+                                        <Label
+                                            Text="{Binding EstadoTexto}"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            TextColor="#1D4ED8">
+
+                                            <Label.Triggers>
+
+                                                <DataTrigger
+                                                    TargetType="Label"
+                                                    Binding="{Binding EsLeida}"
+                                                    Value="True">
+
+                                                    <Setter
+                                                        Property="TextColor"
+                                                        Value="#15803D" />
+
+                                                </DataTrigger>
+
+                                            </Label.Triggers>
+
+                                        </Label>
+
+                                    </Border>
+
+                                </Grid>
+
+                                <!-- Contenido del mensaje -->
+                                <Label
+                                    Text="{Binding Mensaje}"
+                                    FontSize="14"
+                                    LineBreakMode="WordWrap"
+                                    TextColor="{StaticResource TextoPrincipal}" />
+
+                                <!-- Botón para marcar como leído -->
+                                <Button
+                                    Text="Marcar como leído"
+                                    IsVisible="{Binding EsPendiente}"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    HeightRequest="40"
+                                    Padding="16,6"
+                                    CornerRadius="10"
+                                    BackgroundColor="{StaticResource AzulClaro}"
+                                    TextColor="{StaticResource AzulOscuro}"
+                                    HorizontalOptions="End"
+                                    CommandParameter="{Binding .}"
+                                    Clicked="OnMarcarLeidoClicked" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </DataTemplate>
+
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+        </Grid>
+
+        <!-- Menú inferior -->
+        <componentes:MenuInferior
+            Grid.Row="1"
+            PaginaActiva="Avisos" />
+
+    </Grid>
+
+</ContentPage>

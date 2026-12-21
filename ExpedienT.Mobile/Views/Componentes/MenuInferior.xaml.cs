@@ -1,10 +1,14 @@
 ﻿using ExpedienT.Mobile.Views.Dashboard;
 using ExpedienT.Mobile.Views.Expedientes;
+using ExpedienT.Mobile.Views.Notificaciones;
+using ExpedienT.Mobile.Views.Perfil;
 
 namespace ExpedienT.Mobile.Views.Componentes;
 
 public partial class MenuInferior : ContentView
 {
+    private bool _navegando;
+
     public MenuInferior()
     {
         InitializeComponent();
@@ -33,44 +37,232 @@ public partial class MenuInferior : ContentView
             menu.ActualizarSeleccion();
     }
 
+    // Actualizar colores del menú inferior
     private void ActualizarSeleccion()
     {
-        var azul = (Color)Application.Current!.Resources["Azul"];
-        var secundario = (Color)Application.Current.Resources["TextoSecundario"];
+        var azul =
+            (Color)Application.Current!.Resources["Azul"];
 
-        bool inicioActivo = PaginaActiva == "Inicio";
-        bool expedientesActivo = PaginaActiva == "Expedientes";
-        bool documentosActivo = PaginaActiva == "Documentos";
+        var secundario =
+            (Color)Application.Current.Resources["TextoSecundario"];
 
-        IconoInicio.Stroke = inicioActivo ? azul : secundario;
-        TextoInicio.TextColor = inicioActivo ? azul : secundario;
+        bool inicioActivo =
+            PaginaActiva == "Inicio";
 
-        IconoExpedientes.Stroke = expedientesActivo ? azul : secundario;
-        TextoExpedientes.TextColor = expedientesActivo ? azul : secundario;
+        bool expedientesActivo =
+            PaginaActiva == "Expedientes";
 
-        // Los elementos de documentos se identificarán mediante su posición.
-        var opcionDocumentos = (VerticalStackLayout)((Grid)Content).Children[2];
-        var iconoDocumentos = (Microsoft.Maui.Controls.Shapes.Path)opcionDocumentos.Children[0];
+        bool documentosActivo =
+            PaginaActiva == "Documentos";
 
-        var textoDocumentos = (Label)opcionDocumentos.Children[1];
+        bool avisosActivo =
+            PaginaActiva == "Avisos";
 
-        iconoDocumentos.Stroke = documentosActivo ? azul : secundario;
-        textoDocumentos.TextColor = documentosActivo ? azul : secundario;
+        bool perfilActivo =
+            PaginaActiva == "Perfil";
+
+        // Inicio
+        IconoInicio.Stroke =
+            inicioActivo ? azul : secundario;
+
+        TextoInicio.TextColor =
+            inicioActivo ? azul : secundario;
+
+        // Expedientes
+        IconoExpedientes.Stroke =
+            expedientesActivo ? azul : secundario;
+
+        TextoExpedientes.TextColor =
+            expedientesActivo ? azul : secundario;
+
+        // Documentos
+        IconoDocumentos.Stroke =
+            documentosActivo ? azul : secundario;
+
+        TextoDocumentos.TextColor =
+            documentosActivo ? azul : secundario;
+
+        // Avisos
+        IconoAvisos.Stroke =
+            avisosActivo ? azul : secundario;
+
+        TextoAvisos.TextColor =
+            avisosActivo ? azul : secundario;
+
+        // Perfil
+        IconoPerfil.Stroke =
+            perfilActivo ? azul : secundario;
+
+        TextoPerfil.TextColor =
+            perfilActivo ? azul : secundario;
     }
 
-    private async void OnInicioClicked(object sender, TappedEventArgs e)
+    // Navegar al inicio
+    private async void OnInicioClicked(
+        object sender,
+        TappedEventArgs e)
     {
-        if (PaginaActiva == "Inicio")
+        if (_navegando || PaginaActiva == "Inicio")
             return;
 
-        await Shell.Current.GoToAsync("//inicio");
+        try
+        {
+            _navegando = true;
+
+            await Shell.Current.GoToAsync("//inicio");
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlertAsync(
+                "Error",
+                "No fue posible acceder al inicio.",
+                "Aceptar");
+        }
+        finally
+        {
+            _navegando = false;
+        }
     }
 
-    private async void OnExpedientesClicked(object sender, TappedEventArgs e)
+    // Navegar al módulo de expedientes
+    private async void OnExpedientesClicked(
+        object sender,
+        TappedEventArgs e)
     {
-        if (PaginaActiva == "Expedientes")
+        if (_navegando)
             return;
 
-        await Shell.Current.GoToAsync("//expedientes");
+        try
+        {
+            _navegando = true;
+
+            if (Shell.Current.CurrentPage
+                is ExpedientesPage paginaActual)
+            {
+                paginaActual.ActivarModoExpedientes();
+                return;
+            }
+
+            await Shell.Current.GoToAsync(
+                "//expedientes",
+                new ShellNavigationQueryParameters
+                {
+                    { "ModoCarga", false },
+                    { "ModoDocumentos", false }
+                });
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlertAsync(
+                "Error",
+                "No fue posible acceder a los expedientes.",
+                "Aceptar");
+        }
+        finally
+        {
+            _navegando = false;
+        }
+    }
+
+    // Navegar al módulo de documentos
+    private async void OnDocumentosClicked(
+        object sender,
+        TappedEventArgs e)
+    {
+        if (_navegando || PaginaActiva == "Documentos")
+            return;
+
+        try
+        {
+            _navegando = true;
+
+            if (Shell.Current.CurrentPage
+                is ExpedientesPage paginaActual)
+            {
+                paginaActual.ActivarModoDocumentos();
+            }
+            else
+            {
+                await Shell.Current.GoToAsync(
+                    "//expedientes",
+                    new ShellNavigationQueryParameters
+                    {
+                        { "ModoCarga", false },
+                        { "ModoDocumentos", true }
+                    });
+            }
+
+            await Shell.Current.DisplayAlertAsync(
+                "Consultar documentos",
+                "Seleccione un expediente para visualizar sus documentos.",
+                "Aceptar");
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlertAsync(
+                "Error",
+                "No fue posible acceder al módulo de documentos.",
+                "Aceptar");
+        }
+        finally
+        {
+            _navegando = false;
+        }
+    }
+
+    // Navegar al módulo de avisos
+    private async void OnAvisosClicked(
+        object sender,
+        TappedEventArgs e)
+    {
+        if (_navegando || PaginaActiva == "Avisos")
+            return;
+
+        try
+        {
+            _navegando = true;
+
+            await Shell.Current.GoToAsync(
+                nameof(AvisosPage));
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlertAsync(
+                "Error",
+                "No fue posible acceder a las notificaciones.",
+                "Aceptar");
+        }
+        finally
+        {
+            _navegando = false;
+        }
+    }
+
+    // Navegar al perfil del usuario
+    private async void OnPerfilClicked(
+        object sender,
+        TappedEventArgs e)
+    {
+        if (_navegando || PaginaActiva == "Perfil")
+            return;
+
+        try
+        {
+            _navegando = true;
+
+            await Shell.Current.GoToAsync(
+                nameof(PerfilPage));
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlertAsync(
+                "Error",
+                "No fue posible acceder al perfil del usuario.",
+                "Aceptar");
+        }
+        finally
+        {
+            _navegando = false;
+        }
     }
 }
