@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ExpedienT.Mobile.Views.Documentos.DocumentosPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:ExpedienT.Mobile.ViewModels.Documentos"
+    xmlns:componentes="clr-namespace:ExpedienT.Mobile.Views.Componentes"
+    x:DataType="vm:DocumentosViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource FondoPrincipal}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+
+            <VerticalStackLayout
+                Padding="22,18,22,24"
+                Spacing="20">
+
+                <!-- Encabezado -->
+                <Grid
+                    ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="12">
+
+                    <Button
+                        Grid.Column="0"
+                        Text="‹"
+                        FontSize="30"
+                        WidthRequest="42"
+                        HeightRequest="42"
+                        Padding="0"
+                        BackgroundColor="{StaticResource Blanco}"
+                        TextColor="{StaticResource AzulOscuro}"
+                        CornerRadius="21"
+                        Clicked="OnVolverClicked"
+                        VerticalOptions="Center" />
+
+                    <VerticalStackLayout
+                        Grid.Column="1"
+                        Spacing="2"
+                        VerticalOptions="Center">
+
+                        <Label
+                            Text="Documentos"
+                            FontSize="23"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource AzulOscuro}" />
+
+                        <Label
+                            Text="Documentos adjuntos al expediente"
+                            FontSize="12"
+                            TextColor="{StaticResource TextoSecundario}" />
+                    </VerticalStackLayout>
+
+                    <Button
+                        Grid.Column="2"
+                        Text="+"
+                        FontSize="28"
+                        FontAttributes="Bold"
+                        WidthRequest="46"
+                        HeightRequest="46"
+                        Padding="0"
+                        CornerRadius="23"
+                        BackgroundColor="{StaticResource Azul}"
+                        TextColor="{StaticResource Blanco}"
+                        Clicked="OnAgregarDocumentoClicked"
+                        VerticalOptions="Center" />
+                </Grid>
+
+                <!-- Información del expediente -->
+                <Border
+                    BackgroundColor="{StaticResource Blanco}"
+                    Stroke="{StaticResource Borde}"
+                    StrokeThickness="1"
+                    Padding="16"
+                    StrokeShape="RoundRectangle 14">
+
+                    <VerticalStackLayout Spacing="8">
+
+                        <Label
+                            Text="EXPEDIENTE"
+                            FontSize="10"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource Azul}" />
+
+                        <Label
+                            Text="{Binding NombreExpediente}"
+                            FontSize="17"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Label
+                            Text="{Binding CodigoExpediente, StringFormat='Código: {0}'}"
+                            FontSize="12"
+                            TextColor="{StaticResource TextoSecundario}" />
+
+                        <BoxView
+                            HeightRequest="1"
+                            BackgroundColor="{StaticResource Separador}"
+                            Margin="0,4" />
+
+                        <Label
+                            Text="{Binding TextoCantidadDocumentos}"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource AzulOscuro}" />
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Formulario de registro y edición -->
+                <Border
+                    IsVisible="{Binding IsFormularioVisible}"
+                    BackgroundColor="{StaticResource Blanco}"
+                    Stroke="{StaticResource Borde}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="16">
+
+                    <VerticalStackLayout Spacing="13">
+
+                        <Label
+                            Text="{Binding TituloFormulario}"
+                            FontSize="17"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource AzulOscuro}" />
+
+                        <!-- Categoría -->
+                        <Label
+                            Text="Categoría"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Picker
+                            Title="Selecciona una categoría"
+                            ItemsSource="{Binding Categorias}"
+                            ItemDisplayBinding="{Binding NombreCategoria}"
+                            SelectedItem="{Binding CategoriaSeleccionada}"
+                            FontSize="13"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <!-- Nombre del documento: solo edición -->
+                        <VerticalStackLayout
+                            IsVisible="{Binding MostrarNombreArchivoEditable}"
+                            Spacing="6">
+
+                            <Label
+                                Text="Nombre del documento"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextoPrincipal}" />
+
+                            <Entry
+                                Text="{Binding NombreArchivoEditable}"
+                                Placeholder="Nombre del documento"
+                                MaxLength="255"
+                                FontSize="13"
+                                TextColor="{StaticResource TextoPrincipal}"
+                                BackgroundColor="{StaticResource FondoPrincipal}" />
+
+                        </VerticalStackLayout>
+
+                        <!-- Selector de archivo: solo registro -->
+                        <VerticalStackLayout
+                            IsVisible="{Binding MostrarSelectorArchivo}"
+                            Spacing="8">
+
+                            <Label
+                                Text="Archivo"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource TextoPrincipal}" />
+
+                            <Button
+                                Text="Seleccionar archivo"
+                                Clicked="OnSeleccionarArchivoClicked"
+                                BackgroundColor="{StaticResource AzulClaro}"
+                                TextColor="{StaticResource AzulOscuro}"
+                                CornerRadius="9"
+                                FontSize="13" />
+
+                            <Label
+                                Text="{Binding NombreArchivoSeleccionado}"
+                                FontSize="11"
+                                TextColor="{StaticResource TextoSecundario}"
+                                LineBreakMode="TailTruncation"
+                                MaxLines="2" />
+
+                        </VerticalStackLayout>
+
+                        <!-- Descripción -->
+                        <Label
+                            Text="Descripción (opcional)"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <Editor
+                            Text="{Binding DescripcionNueva}"
+                            Placeholder="Escribe una descripción..."
+                            AutoSize="TextChanges"
+                            MaxLength="250"
+                            HeightRequest="85"
+                            FontSize="13"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <!-- Fecha de vencimiento -->
+                        <HorizontalStackLayout Spacing="10">
+
+                            <CheckBox
+                                IsChecked="{Binding TieneFechaVencimiento}"
+                                Color="{StaticResource Azul}" />
+
+                            <Label
+                                Text="El documento tiene fecha de vencimiento"
+                                FontSize="12"
+                                TextColor="{StaticResource TextoPrincipal}"
+                                VerticalOptions="Center" />
+
+                        </HorizontalStackLayout>
+
+                        <DatePicker
+                            IsVisible="{Binding MostrarFechaVencimiento}"
+                            Date="{Binding FechaVencimientoNueva}"
+                            Format="dd/MM/yyyy"
+                            TextColor="{StaticResource TextoPrincipal}" />
+
+                        <!-- Acciones del formulario -->
+                        <Grid
+                            ColumnDefinitions="*,*"
+                            ColumnSpacing="10">
+
+                            <Button
+                                Text="Cancelar"
+                                Clicked="OnCancelarRegistroClicked"
+                                BackgroundColor="{StaticResource AzulClaro}"
+                                TextColor="{StaticResource AzulOscuro}"
+                                CornerRadius="9"
+                                FontSize="12" />
+
+                            <Button
+                                Grid.Column="1"
+                                Text="{Binding TextoBotonGuardar}"
+                                Clicked="OnGuardarDocumentoClicked"
+                                IsEnabled="{Binding NoEstaOcupado}"
+                                BackgroundColor="{StaticResource Azul}"
+                                TextColor="{StaticResource Blanco}"
+                                CornerRadius="9"
+                                FontSize="12" />
+
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Buscador -->
+                <Border
+                    BackgroundColor="{StaticResource Blanco}"
+                    Stroke="{StaticResource Borde}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12,2">
+
+                    <Grid
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="10">
+
+                        <Label
+                            Text="⌕"
+                            FontSize="23"
+                            TextColor="{StaticResource TextoSecundario}"
+                            VerticalOptions="Center" />
+
+                        <Entry
+                            Grid.Column="1"
+                            Placeholder="Buscar por nombre o categoría"
+                            Text="{Binding TerminoBusqueda}"
+                            FontSize="13"
+                            TextColor="{StaticResource TextoPrincipal}"
+                            PlaceholderColor="{StaticResource TextoSecundario}"
+                            BackgroundColor="Transparent"
+                            ClearButtonVisibility="WhileEditing" />
+
+                    </Grid>
+                </Border>
+
+                <!-- Título del listado -->
+                <Grid
+                    ColumnDefinitions="*,Auto"
+                    VerticalOptions="Center">
+
+                    <Label
+                        Text="Archivos adjuntos"
+                        FontSize="17"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource AzulOscuro}"
+                        VerticalOptions="Center" />
+
+                    <Button
+                        Grid.Column="1"
+                        Text="Actualizar"
+                        FontSize="12"
+                        TextColor="{StaticResource Azul}"
+                        BackgroundColor="Transparent"
+                        Padding="8,4"
+                        Command="{Binding RecargarCommand}" />
+
+                </Grid>
+
+                <!-- Cargando -->
+                <VerticalStackLayout
+                    IsVisible="{Binding IsBusy}"
+                    Spacing="8"
+                    Padding="0,20"
+                    HorizontalOptions="Center">
+
+                    <ActivityIndicator
+                        IsRunning="{Binding IsBusy}"
+                        Color="{StaticResource Azul}"
+                        WidthRequest="36"
+                        HeightRequest="36" />
+
+                    <Label
+                        Text="Cargando documentos..."
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}" />
+
+                </VerticalStackLayout>
+
+                <!-- Error -->
+                <Border
+                    IsVisible="{Binding HayError}"
+                    BackgroundColor="#FDECEC"
+                    Stroke="#F2C5C5"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="14">
+
+                    <Label
+                        Text="{Binding MensajeError}"
+                        FontSize="12"
+                        TextColor="#A52A2A" />
+
+                </Border>
+
+                <!-- Sin documentos -->
+                <VerticalStackLayout
+                    IsVisible="{Binding NoHayDocumentos}"
+                    Spacing="8"
+                    Padding="20,30"
+                    HorizontalOptions="Center">
+
+                    <Label
+                        Text="No hay documentos adjuntos"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        TextColor="{StaticResource TextoPrincipal}"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="Este expediente todavía no tiene documentos registrados."
+                        FontSize="12"
+                        TextColor="{StaticResource TextoSecundario}"
+                        HorizontalTextAlignment="Center" />
+
+                </VerticalStackLayout>
+
+                <!-- Lista de documentos -->
+                <VerticalStackLayout
+                    BindableLayout.ItemsSource="{Binding Documentos}"
+                    Spacing="12">
+
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DocumentoItemViewModel">
+
+                            <Border
+                                BackgroundColor="{StaticResource Blanco}"
+                                Stroke="{StaticResource Borde}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 14"
+                                Padding="14">
+
+                                <VerticalStackLayout Spacing="11">
+
+                                    <!-- Información principal -->
+                                    <Grid
+                                        ColumnDefinitions="Auto,*"
+                                        ColumnSpacing="12">
+
+                                        <Border
+                                            WidthRequest="44"
+                                            HeightRequest="48"
+                                            BackgroundColor="{StaticResource AzulClaro}"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 9"
+                                            VerticalOptions="Start">
+
+                                            <Label
+                                                Text="{Binding TipoArchivo}"
+                                                FontSize="9"
+                                                FontAttributes="Bold"
+                                                TextColor="{StaticResource AzulOscuro}"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center" />
+
+                                        </Border>
+
+                                        <VerticalStackLayout
+                                            Grid.Column="1"
+                                            Spacing="4">
+
+                                            <Label
+                                                Text="{Binding NombreArchivo}"
+                                                FontSize="14"
+                                                FontAttributes="Bold"
+                                                TextColor="{StaticResource TextoPrincipal}"
+                                                LineBreakMode="TailTruncation"
+                                                MaxLines="2" />
+
+                                            <Label
+                                                Text="{Binding Categoria}"
+                                                FontSize="12"
+                                                TextColor="{StaticResource Azul}" />
+
+                                            <Label
+                                                Text="{Binding Tamano}"
+                                                FontSize="11"
+                                                TextColor="{StaticResource TextoSecundario}" />
+
+                                        </VerticalStackLayout>
+                                    </Grid>
+
+                                    <BoxView
+                                        HeightRequest="1"
+                                        BackgroundColor="{StaticResource Separador}" />
+
+                                    <!-- Fechas -->
+                                    <Grid
+                                        ColumnDefinitions="*,*"
+                                        ColumnSpacing="8">
+
+                                        <VerticalStackLayout Spacing="3">
+
+                                            <Label
+                                                Text="Fecha de carga"
+                                                FontSize="10"
+                                                TextColor="{StaticResource TextoSecundario}" />
+
+                                            <Label
+                                                Text="{Binding FechaCarga}"
+                                                FontSize="12"
+                                                TextColor="{StaticResource TextoPrincipal}" />
+
+                                        </VerticalStackLayout>
+
+                                        <VerticalStackLayout
+                                            Grid.Column="1"
+                                            Spacing="3">
+
+                                            <Label
+                                                Text="Vencimiento"
+                                                FontSize="10"
+                                                TextColor="{StaticResource TextoSecundario}" />
+
+                                            <Label
+                                                Text="{Binding FechaVencimiento}"
+                                                FontSize="12"
+                                                TextColor="{StaticResource TextoPrincipal}" />
+
+                                        </VerticalStackLayout>
+                                    </Grid>
+
+                                    <!-- Descripción -->
+                                    <Label
+                                        Text="{Binding Descripcion}"
+                                        FontSize="11"
+                                        TextColor="{StaticResource TextoSecundario}"
+                                        MaxLines="2"
+                                        LineBreakMode="TailTruncation" />
+
+                                    <!-- Acciones -->
+                                    <Grid
+                                        ColumnDefinitions="*,*,*"
+                                        ColumnSpacing="7">
+
+                                        <Button
+                                            Text="Descargar"
+                                            FontSize="11"
+                                            HeightRequest="40"
+                                            CornerRadius="9"
+                                            BackgroundColor="{StaticResource AzulClaro}"
+                                            TextColor="{StaticResource AzulOscuro}"
+                                            Clicked="OnDescargarClicked"
+                                            CommandParameter="{Binding .}" />
+
+                                        <Button
+                                            Grid.Column="1"
+                                            Text="Editar"
+                                            FontSize="11"
+                                            HeightRequest="40"
+                                            CornerRadius="9"
+                                            BackgroundColor="#FFF3D9"
+                                            TextColor="#946200"
+                                            Clicked="OnEditarDocumentoClicked"
+                                            CommandParameter="{Binding .}" />
+
+                                        <Button
+                                            Grid.Column="2"
+                                            Text="Eliminar"
+                                            FontSize="11"
+                                            HeightRequest="40"
+                                            CornerRadius="9"
+                                            BackgroundColor="#FDECEC"
+                                            TextColor="#A52A2A"
+                                            Clicked="OnEliminarClicked"
+                                            CommandParameter="{Binding .}" />
+
+                                    </Grid>
+
+                                </VerticalStackLayout>
+                            </Border>
+
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Menú inferior -->
+        <componentes:MenuInferior
+            Grid.Row="1"
+            PaginaActiva="Documentos" />
+
+    </Grid>
+
+</ContentPage>
